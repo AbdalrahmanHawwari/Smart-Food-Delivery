@@ -1,0 +1,135 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="Waves_Landscape" language="java" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="0" uuid="e115bc59-fd0f-446b-a585-04725e27d7f0">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="factories.jrdax"/>
+	<style name="Title" fontName="Arial" fontSize="26.0" bold="true"/>
+	<style name="SubTitle" forecolor="#666666" fontName="Arial" fontSize="18.0"/>
+	<style name="Column header" forecolor="#FFFFFF" fontName="Arial" fontSize="12.0" bold="true"/>
+	<style name="Detail" fontName="Arial" fontSize="12.0"/>
+	<query language="SQL"><![CDATA[SELECT f.factories_name,
+	f.location,
+	COUNT( e.employee_id) AS "total number of employees",
+	SUM( e.salary) AS "total salaries",
+	COUNT( v.vehicles_id) AS "total number of vehicles"
+FROM factories f
+	LEFT JOIN employee e ON 
+	 f.factories_id = e.factories_id 
+	LEFT JOIN vehicles v ON 
+	 e.employee_id = v.employee_id 
+GROUP BY f.factories_name,
+	f.location
+ORDER BY f.factories_name DESC]]></query>
+	<field name="factories_name" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="factories_name"/>
+		<property name="com.jaspersoft.studio.field.label" value="factories_name"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="factories"/>
+	</field>
+	<field name="location" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="location"/>
+		<property name="com.jaspersoft.studio.field.label" value="location"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="factories"/>
+	</field>
+	<field name="total number of employees" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="total number of employees"/>
+		<property name="com.jaspersoft.studio.field.label" value="total number of employees"/>
+	</field>
+	<field name="total salaries" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="total salaries"/>
+		<property name="com.jaspersoft.studio.field.label" value="total salaries"/>
+	</field>
+	<field name="total number of vehicles" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="total number of vehicles"/>
+		<property name="com.jaspersoft.studio.field.label" value="total number of vehicles"/>
+	</field>
+	<group name="Group1">
+		<expression><![CDATA[$F{factories_name}]]></expression>
+		<groupHeader>
+			<band height="43">
+				<element kind="textField" uuid="8caf7870-b3f6-4e56-b258-6eaf7c7087bd" x="170" y="14" width="179" height="24" forecolor="#000000" bold="true" style="SubTitle">
+					<expression><![CDATA[$F{factories_name}]]></expression>
+				</element>
+				<element kind="textField" uuid="67dd2651-1003-4186-84ce-82b11be52eb3" x="359" y="13" width="113" height="26" fontSize="16.0" bold="true" style="SubTitle">
+					<expression><![CDATA[$F{location}]]></expression>
+				</element>
+				<element kind="textField" uuid="3ffaaa54-844b-4c89-9861-6facc4c7e071" x="710" y="13" width="80" height="25" fontSize="16.0" evaluationTime="Group" evaluationGroup="Group1">
+					<expression><![CDATA[$F{total number of vehicles}]]></expression>
+				</element>
+				<element kind="rectangle" uuid="458a0922-48c8-457f-8e90-8e67fd92d657" mode="Opaque" x="120" y="13" width="36" height="24" forecolor="#CCCCCC" backcolor="#CCCCCC"/>
+				<element kind="textField" uuid="ec511906-577f-4fa3-83bd-d3f39de8fa53" x="580" y="13" width="90" height="25" fontSize="16.0" evaluationTime="Group" evaluationGroup="Group1">
+					<expression><![CDATA[$F{total salaries}]]></expression>
+				</element>
+				<element kind="textField" uuid="00af2a40-2554-4ee7-a058-8344e541b573" x="490" y="13" width="80" height="25" fontSize="16.0" evaluationTime="Group" evaluationGroup="Group1">
+					<expression><![CDATA[$F{total number of employees}]]></expression>
+				</element>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="30">
+				<element kind="frame" uuid="a1b12e34-9d2f-4fb0-8965-da1707d7553c" mode="Opaque" x="652" y="0" width="150" height="30" forecolor="#CCCCCC" backcolor="#CCCCCC"/>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="Group2">
+		<expression><![CDATA[$F{location}]]></expression>
+		<groupHeader>
+			<band height="41"/>
+		</groupHeader>
+	</group>
+	<group name="total number of employees">
+		<expression><![CDATA[$F{total number of employees}]]></expression>
+	</group>
+	<group name="total salaries">
+		<expression><![CDATA[$F{total salaries}]]></expression>
+	</group>
+	<group name="total number of vehicles">
+		<expression><![CDATA[$F{total number of vehicles}]]></expression>
+	</group>
+	<background height="575" splitType="Stretch">
+		<element kind="image" uuid="64ca4020-b604-4de9-9ed1-921b74cfd593" positionType="Float" x="-20" y="66" width="105" height="409" vImageAlign="Bottom">
+			<expression><![CDATA["waves.jpg"]]></expression>
+		</element>
+		<element kind="frame" uuid="6eb7cb61-0dd7-47a8-8475-5fa6c3a348dc" mode="Opaque" x="-20" y="475" width="105" height="100" backcolor="#666666">
+			<element kind="line" uuid="db6d7ead-4383-4f8c-81cf-1e3064eb6924" mode="Transparent" x="40" y="80" width="20" height="1" backcolor="#FFFFFF"/>
+		</element>
+	</background>
+	<title height="114" splitType="Stretch">
+		<element kind="staticText" uuid="1dcadd54-7d50-4470-85ed-189e4d910b25" x="0" y="0" width="802" height="67" fontSize="54.0" bold="false" hTextAlign="Right" vTextAlign="Middle" style="Title">
+			<text><![CDATA[AL RUYA]]></text>
+		</element>
+		<element kind="staticText" uuid="862cb50c-5a5e-4906-a495-226e25115fb6" x="232" y="67" width="568" height="37" fontSize="26.0" hTextAlign="Right" style="SubTitle">
+			<text><![CDATA[]]></text>
+		</element>
+		<element kind="staticText" uuid="6cd66f2c-d994-410a-babe-5504ad6f563c" x="200" y="79" width="100" height="30" fontSize="19.0">
+			<text><![CDATA[Name]]></text>
+		</element>
+		<element kind="staticText" uuid="59cd273d-d2fd-44d8-870d-2883a571d460" x="351" y="80" width="100" height="30" fontSize="16.0">
+			<text><![CDATA[Location]]></text>
+		</element>
+		<element kind="staticText" uuid="57ab5aef-ca4f-4f8b-8c6a-9f98adf829cd" x="451" y="80" width="150" height="30" fontSize="16.0">
+			<text><![CDATA[Total employees]]></text>
+		</element>
+		<element kind="staticText" uuid="835981bd-6dbd-4d93-94b0-2c08c86e152b" x="590" y="80" width="100" height="30" fontSize="16.0">
+			<text><![CDATA[Total Salaries]]></text>
+		</element>
+		<element kind="staticText" uuid="0fc29284-a34d-4573-8e33-b646310e4a59" x="710" y="80" width="100" height="30" fontSize="16.0">
+			<text><![CDATA[Total vehicles]]></text>
+		</element>
+	</title>
+	<pageHeader splitType="Stretch"/>
+	<columnHeader height="25" splitType="Stretch">
+		<element kind="frame" uuid="35d90a9b-bb7e-4ec4-bfa2-68be1967d6b2" mode="Opaque" x="97" y="5" width="705" height="20" backcolor="#666666"/>
+	</columnHeader>
+	<detail>
+		<band height="51" splitType="Stretch"/>
+	</detail>
+	<columnFooter splitType="Stretch"/>
+	<pageFooter height="25" splitType="Stretch">
+		<element kind="textField" uuid="95484ca0-40b4-4752-95d8-1afbc33c820b" x="669" y="0" width="131" height="20" forecolor="#000000" fontSize="12.0" pattern="EEEEE dd MMMMM yyyy" bold="false" hTextAlign="Right" style="Column header">
+			<expression><![CDATA[new java.util.Date()]]></expression>
+		</element>
+		<element kind="staticText" uuid="0ec52099-dcd7-42f4-8baa-f3874f05208a" x="96" y="0" width="267" height="20" fontSize="12.0">
+			<text><![CDATA[Waves Title Report]]></text>
+		</element>
+	</pageFooter>
+	<summary splitType="Stretch"/>
+</jasperReport>
