@@ -314,10 +314,10 @@ public class Home_Page extends javax.swing.JFrame {
      */
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {
 
-      /*  Orders orders = new Orders(this, userId, role);
+        Orders orders = new Orders(this, userId, role);
 
         orders.setVisible(true);
-        this.setVisible(false);*/
+        this.setVisible(false);
     }
 
     /**
@@ -325,10 +325,10 @@ public class Home_Page extends javax.swing.JFrame {
      */
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {
 
-       /* Restaurants restaurants = new Restaurants(this, userId, role);
+        Restaurants restaurants = new Restaurants(this, userId, role);
 
         restaurants.setVisible(true);
-        this.setVisible(false);*/
+        this.setVisible(false);
     }
 
     /**
@@ -336,21 +336,21 @@ public class Home_Page extends javax.swing.JFrame {
      */
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
 
-       /* Customers customers = new Customers(this, userId, role);
+        Customers customers = new Customers(this, userId, role);
 
         customers.setVisible(true);
-        this.setVisible(false);*/
+        this.setVisible(false);
     }
 
     /**
      * Opens the Employees screen.
      */
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {
-/*
+
         Employees employees = new Employees(this, userId, role);
 
         employees.setVisible(true);
-        this.setVisible(false);*/
+        this.setVisible(false);
     }
 
     /**
@@ -377,7 +377,6 @@ public class Home_Page extends javax.swing.JFrame {
         });
     }
 
-    // Variables declaration - do not modify
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
@@ -393,5 +392,4 @@ public class Home_Page extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
-    // End of variables declaration
 }

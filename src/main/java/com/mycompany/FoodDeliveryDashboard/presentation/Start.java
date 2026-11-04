@@ -291,47 +291,6 @@ public class Start extends javax.swing.JFrame {
 	
 	
 	
-	/**
-	 * Opens the Orders screen.
-	 */
-	private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {
-
-	    Orders orders = new Orders(this, userId, role);
-	    orders.setVisible(true);
-	    this.setVisible(false);
-	}
-
-	/**
-	 * Opens the Restaurants screen.
-	 */
-	private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {
-
-	    Restaurants restaurants = new Restaurants(this, userId, role);
-	    restaurants.setVisible(true);
-	    this.setVisible(false);
-	}
-
-	/**
-	 * Opens the Customers screen.
-	 */
-	private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
-
-	    Customers customers = new Customers(this, userId, role);
-	    customers.setVisible(true);
-	    this.setVisible(false);
-	}
-
-	/**
-	 * Opens the Employees screen.
-	 */
-	private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {
-
-	    Employees employees = new Employees(this, userId, role);
-	    employees.setVisible(true);
-	    this.setVisible(false);
-	}
-	
-	
 	
 	private javax.swing.JButton jButton1;
 	private javax.swing.JCheckBox jCheckBox1;
