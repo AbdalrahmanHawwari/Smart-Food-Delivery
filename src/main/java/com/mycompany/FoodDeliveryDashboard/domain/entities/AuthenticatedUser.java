@@ -1,4 +1,6 @@
 
+//Represents the user who has successfully logged in.
+
 package com.mycompany.FoodDeliveryDashboard.domain.entities;
 
 public class AuthenticatedUser {
