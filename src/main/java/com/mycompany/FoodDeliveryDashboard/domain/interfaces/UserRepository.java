@@ -6,9 +6,8 @@ import java.util.Optional;
 
 public interface UserRepository {
 
-    Optional<AuthenticatedUser> findEmployeeByCredentials(
-            String email, String password);
-
-    Optional<AuthenticatedUser> findCustomerByCredentials(
-            String email, String password);
+    Optional<AuthenticatedUser> authenticate(
+            String email,
+            String password
+    );
 }

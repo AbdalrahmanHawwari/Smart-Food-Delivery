@@ -2,42 +2,52 @@
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.services.UserProfileService;
-import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcUserProfileRepository;
+import com.mycompany.FoodDeliveryDashboard.application.session.UserSession;
+import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
 
 import javax.swing.JFrame;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-/**
- * Main dashboard of the Smart Food Delivery Management System.
- *
- * Displays the available navigation options according to the
- * authenticated user's role.
- */
 public class Home_Page extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger =
-            java.util.logging.Logger.getLogger(Home_Page.class.getName());
+    private static final Logger logger =
+            Logger.getLogger(Home_Page.class.getName());
 
     private final JFrame mainFrame;
+    private final AuthenticatedUser authenticatedUser;
+    private final UserProfileService userProfileService;
+
     private final int userId;
     private final String role;
+    private final String accountType;
 
-    private final UserProfileService userProfileService =
-            new UserProfileService(new JdbcUserProfileRepository());
+    public Home_Page(
+            JFrame parent,
+            AuthenticatedUser authenticatedUser,
+            UserProfileService userProfileService) {
 
-    /**
-     * Creates the home page for the authenticated user.
-     *
-     * @param parent the login frame
-     * @param userId the authenticated user's ID
-     * @param role the authenticated user's role
-     */
-    public Home_Page(JFrame parent, int userId, String role) {
+        if (authenticatedUser == null) {
+            throw new IllegalArgumentException(
+                    "Authenticated user cannot be null."
+            );
+        }
+
+        if (userProfileService == null) {
+            throw new IllegalArgumentException(
+                    "UserProfileService cannot be null."
+            );
+        }
 
         initComponents();
 
         this.mainFrame = parent;
-        this.userId = userId;
-        this.role = role;
+        this.authenticatedUser = authenticatedUser;
+        this.userProfileService = userProfileService;
+
+        this.userId = authenticatedUser.getUserId();
+        this.role = authenticatedUser.getRole();
+        this.accountType = authenticatedUser.getAccountType();
 
         setLocationRelativeTo(null);
 
@@ -46,63 +56,69 @@ public class Home_Page extends javax.swing.JFrame {
     }
 
     /**
-     * Configures dashboard components according to the user's role.
+     * Shows navigation options according to the user's role.
+     *
+     * CUSTOMER can access Restaurants and Orders only.
+     * ADMIN can access all dashboard sections.
      */
     private void configureDashboard() {
 
-        if ("CUSTOMER".equalsIgnoreCase(role)) {
+        boolean isCustomer =
+                "CUSTOMER".equalsIgnoreCase(role);
 
+        if (isCustomer) {
+
+            // Hide Customers section.
             jButton1.setVisible(false);
             jLabel6.setVisible(false);
 
+            // Hide Employees section.
             jButton3.setVisible(false);
             jLabel3.setVisible(false);
 
-            jButton4.setVisible(false);
-            jLabel5.setVisible(false);
+            // Keep Restaurants and Orders visible.
+            jButton4.setVisible(true);
+            jLabel5.setVisible(true);
 
-            jButton5.setLocation(400, 380);
-            jButton4.setLocation(110, 380);
-
-            jLabel4.setLocation(380, 210);
-            jLabel5.setLocation(60, 210);
+            jButton5.setVisible(true);
+            jLabel4.setVisible(true);
         }
     }
 
     /**
-     * Loads the authenticated user's full name through the service layer.
+     * Loads the user's display name through the application service.
      */
     private void loadUserName() {
 
         try {
 
-            String userName =
-                    userProfileService.getDisplayName(userId, role);
+            String userName = userProfileService.getDisplayName(
+                    userId,
+                    accountType
+            );
 
-            jLabel7.setText("Welcome to our Company, " + userName);
+            jLabel7.setText(
+                    "Welcome to our Company, " + userName
+            );
 
         } catch (RuntimeException e) {
 
             logger.log(
-                    java.util.logging.Level.SEVERE,
+                    Level.SEVERE,
                     "Could not load user profile.",
                     e
             );
 
-            jLabel7.setText("Welcome to our Company, User");
+            jLabel7.setText(
+                    "Welcome to our Company, User"
+            );
         }
     }
 
-    /**
-     * Initializes the Swing components.
-     * Generated GUI layout is preserved.
-     */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">
     private void initComponents() {
 
-        jDesktopPane1 = new javax.swing.JDesktopPane();
-        jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jButton1 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
@@ -117,23 +133,6 @@ public class Home_Page extends javax.swing.JFrame {
         jButton7 = new javax.swing.JButton();
         jLabel9 = new javax.swing.JLabel();
 
-        javax.swing.GroupLayout jDesktopPane1Layout =
-                new javax.swing.GroupLayout(jDesktopPane1);
-
-        jDesktopPane1.setLayout(jDesktopPane1Layout);
-
-        jDesktopPane1Layout.setHorizontalGroup(
-                jDesktopPane1Layout.createParallelGroup(
-                        javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 100, Short.MAX_VALUE)
-        );
-
-        jDesktopPane1Layout.setVerticalGroup(
-                jDesktopPane1Layout.createParallelGroup(
-                        javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGap(0, 100, Short.MAX_VALUE)
-        );
-
         jLabel1.setText("jLabel1");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -143,11 +142,13 @@ public class Home_Page extends javax.swing.JFrame {
                 new org.netbeans.lib.awtextra.AbsoluteLayout()
         );
 
+        // Customers button
         jButton1.setBackground(new java.awt.Color(219, 20, 20));
         jButton1.setForeground(new java.awt.Color(0, 0, 0));
         jButton1.setText("Customers");
-
-        jButton1.addActionListener(evt -> jButton1ActionPerformed(evt));
+        jButton1.addActionListener(
+                evt -> jButton1ActionPerformed(evt)
+        );
 
         getContentPane().add(
                 jButton1,
@@ -156,11 +157,13 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Employees button
         jButton3.setBackground(new java.awt.Color(219, 20, 20));
         jButton3.setForeground(new java.awt.Color(0, 0, 0));
         jButton3.setText("Employees");
-
-        jButton3.addActionListener(evt -> jButton3ActionPerformed(evt));
+        jButton3.addActionListener(
+                evt -> jButton3ActionPerformed(evt)
+        );
 
         getContentPane().add(
                 jButton3,
@@ -169,6 +172,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Restaurants button
         jButton4.setBackground(new java.awt.Color(219, 20, 20));
         jButton4.setForeground(new java.awt.Color(0, 0, 0));
         jButton4.setText("Restaurants");
@@ -176,8 +180,9 @@ public class Home_Page extends javax.swing.JFrame {
         jButton4.setMaximumSize(new java.awt.Dimension(99, 23));
         jButton4.setMinimumSize(new java.awt.Dimension(99, 23));
         jButton4.setPreferredSize(new java.awt.Dimension(99, 23));
-
-        jButton4.addActionListener(evt -> jButton4ActionPerformed(evt));
+        jButton4.addActionListener(
+                evt -> jButton4ActionPerformed(evt)
+        );
 
         getContentPane().add(
                 jButton4,
@@ -186,11 +191,13 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Orders button
         jButton5.setBackground(new java.awt.Color(219, 20, 20));
         jButton5.setForeground(new java.awt.Color(0, 0, 0));
         jButton5.setText("Orders");
-
-        jButton5.addActionListener(evt -> jButton5ActionPerformed(evt));
+        jButton5.addActionListener(
+                evt -> jButton5ActionPerformed(evt)
+        );
 
         getContentPane().add(
                 jButton5,
@@ -199,6 +206,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Customers image
         jLabel3.setIcon(
                 new javax.swing.ImageIcon(
                         getClass().getResource("/c.png")
@@ -212,6 +220,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Orders image
         jLabel4.setIcon(
                 new javax.swing.ImageIcon(
                         getClass().getResource("/o.png")
@@ -225,6 +234,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Restaurants image
         jLabel5.setIcon(
                 new javax.swing.ImageIcon(
                         getClass().getResource("/0.0.0.png")
@@ -238,6 +248,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Employees image
         jLabel6.setIcon(
                 new javax.swing.ImageIcon(
                         getClass().getResource("/3.3.png")
@@ -251,11 +262,19 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
-        jLabel7.setFont(new java.awt.Font("Segoe UI", 0, 16));
-        jLabel7.setForeground(new java.awt.Color(153, 0, 51));
+        // Welcome label
+        jLabel7.setFont(
+                new java.awt.Font("Segoe UI", 0, 16)
+        );
+
+        jLabel7.setForeground(
+                new java.awt.Color(153, 0, 51)
+        );
+
         jLabel7.setHorizontalAlignment(
                 javax.swing.SwingConstants.CENTER
         );
+
         jLabel7.setText("Welcome");
 
         getContentPane().add(
@@ -265,6 +284,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Logo
         jLabel10.setIcon(
                 new javax.swing.ImageIcon(
                         getClass().getResource("/2.2.png")
@@ -278,12 +298,24 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
-        jButton7.setBackground(new java.awt.Color(255, 102, 0));
-        jButton7.setFont(new java.awt.Font("Segoe UI", 1, 14));
-        jButton7.setForeground(new java.awt.Color(0, 0, 0));
+        // Logout button
+        jButton7.setBackground(
+                new java.awt.Color(255, 102, 0)
+        );
+
+        jButton7.setFont(
+                new java.awt.Font("Segoe UI", 1, 14)
+        );
+
+        jButton7.setForeground(
+                new java.awt.Color(0, 0, 0)
+        );
+
         jButton7.setText("Log out");
 
-        jButton7.addActionListener(evt -> jButton7ActionPerformed(evt));
+        jButton7.addActionListener(
+                evt -> jButton7ActionPerformed(evt)
+        );
 
         getContentPane().add(
                 jButton7,
@@ -292,6 +324,7 @@ public class Home_Page extends javax.swing.JFrame {
                 )
         );
 
+        // Background image
         jLabel9.setIcon(
                 new javax.swing.ImageIcon(
                         getClass().getResource("/1.1.jpg")
@@ -310,66 +343,95 @@ public class Home_Page extends javax.swing.JFrame {
     // </editor-fold>
 
     /**
-     * Opens the Orders screen.
+     * Opens Orders screen.
      */
-    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jButton5ActionPerformed(
+            java.awt.event.ActionEvent evt) {
 
-        Orders orders = new Orders(this, userId, role);
+        Orders orders = new Orders(
+                this,
+                userId,
+                role
+        );
 
         orders.setVisible(true);
         this.setVisible(false);
     }
 
     /**
-     * Opens the Restaurants screen.
+     * Opens Restaurants screen.
      */
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jButton4ActionPerformed(
+            java.awt.event.ActionEvent evt) {
 
-        Restaurants restaurants = new Restaurants(this, userId, role);
+        Restaurants restaurants = new Restaurants(
+                this,
+                userId,
+                role
+        );
 
         restaurants.setVisible(true);
         this.setVisible(false);
     }
 
     /**
-     * Opens the Customers screen.
+     * Opens Customers screen.
      */
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jButton1ActionPerformed(
+            java.awt.event.ActionEvent evt) {
 
-        Customers customers = new Customers(this, userId, role);
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return;
+        }
+
+        Customers customers = new Customers(
+                this,
+                userId,
+                role
+        );
 
         customers.setVisible(true);
         this.setVisible(false);
     }
 
     /**
-     * Opens the Employees screen.
+     * Opens Employees screen.
      */
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jButton3ActionPerformed(
+            java.awt.event.ActionEvent evt) {
 
-        Employees employees = new Employees(this, userId, role);
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return;
+        }
+
+        Employees employees = new Employees(
+                this,
+                userId,
+                role
+        );
 
         employees.setVisible(true);
         this.setVisible(false);
     }
 
     /**
-     * Logs out and returns to the login screen.
+     * Logs out and returns to login screen.
      */
-    private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jButton7ActionPerformed(
+            java.awt.event.ActionEvent evt) {
+
+        // Clear authenticated user session.
+        UserSession.clear();
 
         if (mainFrame != null) {
             mainFrame.setVisible(true);
+        } else {
+            new Start().setVisible(true);
         }
 
         this.dispose();
     }
 
-    /**
-     * Application entry point.
-     *
-     * @param args command-line arguments
-     */
     public static void main(String args[]) {
 
         java.awt.EventQueue.invokeLater(() -> {
@@ -377,19 +439,20 @@ public class Home_Page extends javax.swing.JFrame {
         });
     }
 
+    // Variables declaration
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
     private javax.swing.JButton jButton5;
     private javax.swing.JButton jButton7;
-    private javax.swing.JDesktopPane jDesktopPane1;
+
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel jLabel10;
+    // End of variables declaration
 }

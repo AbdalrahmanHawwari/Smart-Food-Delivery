@@ -1,9 +1,9 @@
 
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
-import com.mycompany.FoodDeliveryDashboard.persistence.database.DataBase;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.UserProfile;
 import com.mycompany.FoodDeliveryDashboard.domain.interfaces.UserProfileRepository;
+import com.mycompany.FoodDeliveryDashboard.persistence.database.DataBase;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,25 +11,50 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
-/**
- * PostgreSQL implementation of UserProfileRepository.
- */
-public class JdbcUserProfileRepository implements UserProfileRepository {
+public class JdbcUserProfileRepository
+        implements UserProfileRepository {
 
     @Override
-    public Optional<UserProfile> findById(int userId, String accountType) {
+    public Optional<UserProfile> findById(
+            int userId,
+            String accountType) {
 
-        String sql;
+        if (userId <= 0) {
+            throw new IllegalArgumentException(
+                    "Invalid user ID."
+            );
+        }
 
-        if ("CUSTOMER".equalsIgnoreCase(accountType)) {
+        if (accountType == null
+                || accountType.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Account type is required."
+            );
+        }
+
+        String normalizedType =
+                accountType.trim().toUpperCase();
+
+        final String sql;
+
+        if ("CUSTOMER".equals(normalizedType)) {
 
             sql = "SELECT first_name || ' ' || last_name AS full_name "
-                    + "FROM Customer WHERE customer_id = ?";
+                    + "FROM public.customer1 "
+                    + "WHERE customer_id = ?";
+
+        } else if ("EMPLOYEE".equals(normalizedType)) {
+
+            sql = "SELECT first_name || ' ' || last_name AS full_name "
+                    + "FROM public.employee1 "
+                    + "WHERE employee_id = ?";
 
         } else {
 
-            sql = "SELECT first_name || ' ' || last_name AS full_name "
-                    + "FROM Employee WHERE employee_id = ?";
+            throw new IllegalArgumentException(
+                    "Unsupported account type: " + normalizedType
+            );
         }
 
         try (Connection con = DataBase.getConnection();
@@ -41,10 +66,19 @@ public class JdbcUserProfileRepository implements UserProfileRepository {
 
                 if (rs.next()) {
 
+                    String fullName =
+                            rs.getString("full_name");
+
+                    if (fullName == null
+                            || fullName.trim().isEmpty()) {
+
+                        fullName = "User";
+                    }
+
                     UserProfile profile = new UserProfile(
                             userId,
-                            rs.getString("full_name"),
-                            accountType.toUpperCase()
+                            fullName,
+                            normalizedType
                     );
 
                     return Optional.of(profile);

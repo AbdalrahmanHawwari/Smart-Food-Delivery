@@ -1,113 +1,170 @@
+
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
-
 import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
+import com.mycompany.FoodDeliveryDashboard.domain.exceptions.AccountInactiveException;
 import com.mycompany.FoodDeliveryDashboard.domain.interfaces.UserRepository;
+import com.mycompany.FoodDeliveryDashboard.infrastructure.security.PasswordHasher;
+import com.mycompany.FoodDeliveryDashboard.persistence.database.DataBase;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.Locale;
 
 public class JdbcUserRepository implements UserRepository {
 
-    private static final String URL =
-            "jdbc:postgresql://localhost:5432/postgres";
+    @Override
+    public Optional<AuthenticatedUser> authenticate(
+            String email,
+            String password) {
 
-    private static final String DB_USER = "jafar";
+        String employeeSql =
+                "SELECT employee_id, job, status, password "
+                + "FROM public.employee1 "
+                + "WHERE LOWER(email) = LOWER(?)";
 
-    private static final String DB_PASSWORD = "159753";
+        String customerSql =
+                "SELECT customer_id, status, password "
+                + "FROM public.customer1 "
+                + "WHERE LOWER(email) = LOWER(?)";
 
-   
-    public Optional<AuthenticatedUser> findEmployeeByCredentials(
-            String email, String password) {
+        try (Connection connection = DataBase.getConnection()) {
 
-        String sql = "SELECT employee_id, job, status "
-                   + "FROM employee WHERE email=? AND password=?";
-
-        try (Connection con = getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
-
-            pst.setString(1, email);
-            pst.setString(2, password);
-
-            try (ResultSet rs = pst.executeQuery()) {
-
-                if (rs.next()) {
-
-                    String status = rs.getString("status");
-
-                    if (!"active".equalsIgnoreCase(status)) {
-                        throw new IllegalStateException(
-                                "Your employee account is inactive. "
-                                + "You cannot login.");
-                    }
-
-                    AuthenticatedUser user = new AuthenticatedUser(
-                            rs.getInt("employee_id"),
-                            rs.getString("job"),
-                            "EMPLOYEE"
+            // First: Check employee account.
+            Optional<AuthenticatedUser> employee =
+                    authenticateEmployee(
+                            connection,
+                            employeeSql,
+                            email,
+                            password
                     );
 
-                    return Optional.of(user);
-                }
+            if (employee.isPresent()) {
+                return employee;
             }
 
-        } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Error accessing employee database.", e);
-        }
+            // Second: Check customer account.
+            return authenticateCustomer(
+                    connection,
+                    customerSql,
+                    email,
+                    password
+            );
 
-        return Optional.empty();
+        } catch (SQLException e) {
+
+            throw new IllegalStateException(
+                    "Unable to access the authentication database.",
+                    e
+            );
+        }
     }
 
- 
-    public Optional<AuthenticatedUser> findCustomerByCredentials(
-            String email, String password) {
+    private Optional<AuthenticatedUser> authenticateEmployee(
+            Connection connection,
+            String sql,
+            String email,
+            String password) throws SQLException {
 
-        String sql = "SELECT customer_id, status "
-                   + "FROM Customer WHERE email=? AND password=?";
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
 
-        try (Connection con = getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
+            statement.setString(1, email);
 
-            pst.setString(1, email);
-            pst.setString(2, password);
+            try (ResultSet result = statement.executeQuery()) {
 
-            try (ResultSet rs = pst.executeQuery()) {
+                if (!result.next()) {
+                    return Optional.empty();
+                }
 
-                if (rs.next()) {
+                String storedHash = result.getString("password");
 
-                    String status = rs.getString("status");
+                if (!PasswordHasher.verify(password, storedHash)) {
+                    return Optional.empty();
+                }
 
-                    if (!"active".equalsIgnoreCase(status)) {
-                        throw new IllegalStateException(
-                                "Your customer account is inactive. "
-                                + "You cannot login.");
-                    }
+                String status = result.getString("status");
 
-                    AuthenticatedUser user = new AuthenticatedUser(
-                            rs.getInt("customer_id"),
-                            "CUSTOMER",
-                            "CUSTOMER"
+                if (!"active".equalsIgnoreCase(status)) {
+
+                    throw new AccountInactiveException(
+                            "Your employee account is inactive."
                     );
-
-                    return Optional.of(user);
                 }
+
+                String job = result.getString("job");
+
+                if (job == null) {
+                    throw new IllegalStateException(
+                            "Employee role is missing."
+                    );
+                }
+
+                String normalizedJob =
+                        job.trim().toUpperCase(Locale.ROOT);
+
+                if (!"ADMIN".equals(normalizedJob)
+                        && !"DRIVER".equals(normalizedJob)) {
+
+                    throw new IllegalStateException(
+                            "Unsupported employee role: " + job
+                    );
+                }
+
+                return Optional.of(
+                        new AuthenticatedUser(
+                                result.getInt("employee_id"),
+                                normalizedJob,
+                                "EMPLOYEE"
+                        )
+                );
             }
-
-        } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Error accessing customer database.", e);
         }
-
-        return Optional.empty();
     }
 
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(
-                URL, DB_USER, DB_PASSWORD);
+    private Optional<AuthenticatedUser> authenticateCustomer(
+            Connection connection,
+            String sql,
+            String email,
+            String password) throws SQLException {
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (!result.next()) {
+                    return Optional.empty();
+                }
+
+                String storedHash = result.getString("password");
+
+                if (!PasswordHasher.verify(password, storedHash)) {
+                    return Optional.empty();
+                }
+
+                String status = result.getString("status");
+
+                if (!"active".equalsIgnoreCase(status)) {
+
+                    throw new AccountInactiveException(
+                            "Your customer account is inactive."
+                    );
+                }
+
+                return Optional.of(
+                        new AuthenticatedUser(
+                                result.getInt("customer_id"),
+                                "CUSTOMER",
+                                "CUSTOMER"
+                        )
+                );
+            }
+        }
     }
 }
