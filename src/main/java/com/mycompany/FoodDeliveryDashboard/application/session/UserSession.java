@@ -1,32 +1,77 @@
+
 package com.mycompany.FoodDeliveryDashboard.application.session;
 
-public class UserSession {
+import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
 
-   
-    private static int userId;
-    private static String role;
+public final class UserSession {
 
-    private UserSession() {}
+    private static volatile AuthenticatedUser currentUser;
+
+    private UserSession() {
+    }
+
+    public static AuthenticatedUser getCurrentUser() {
+        return currentUser;
+    }
+
+    public static void setUser(AuthenticatedUser user) {
+
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "Authenticated user cannot be null."
+            );
+        }
+
+        currentUser = user;
+    }
 
     public static int getUserId() {
-        return userId;
+
+        AuthenticatedUser user = currentUser;
+
+        return user == null ? 0 : user.getUserId();
     }
 
     public static String getRole() {
-        return role;
+
+        AuthenticatedUser user = currentUser;
+
+        return user == null ? null : user.getRole();
     }
 
-    public static void setUserId(int id) {
-        userId = id;
+    public static String getAccountType() {
+
+        AuthenticatedUser user = currentUser;
+
+        return user == null ? null : user.getAccountType();
     }
 
-    public static void setRole(String r) {
-        role = r;
+    public static boolean isLoggedIn() {
+        return currentUser != null;
     }
 
-  
+    public static boolean isAdmin() {
+
+        AuthenticatedUser user = currentUser;
+
+        return user != null && user.isAdmin();
+    }
+
+    public static boolean isDriver() {
+
+        AuthenticatedUser user = currentUser;
+
+        return user != null && user.isDriver();
+    }
+
+    public static boolean isCustomer() {
+
+        AuthenticatedUser user = currentUser;
+
+        return user != null && user.isCustomer();
+    }
+
     public static void clear() {
-        userId = 0;
-        role = null;
+        currentUser = null;
     }
 }

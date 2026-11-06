@@ -1,3 +1,4 @@
+  
 package com.mycompany.FoodDeliveryDashboard.persistence.database;
 
 import java.sql.Connection;
@@ -7,16 +8,36 @@ import java.sql.SQLException;
 public final class DataBase {
 
     private static final String URL =
-            "jdbc:postgresql://localhost:5432/postgres";
+            System.getenv().getOrDefault(
+                    "FOOD_DB_URL",
+                    "jdbc:postgresql://localhost:5432/postgres"
+            );
 
-    private static final String USER = "jafar";
-    private static final String PASS = "159753";
+    private static final String USER =
+            System.getenv("FOOD_DB_USER");
+
+    private static final String PASSWORD =
+            System.getenv("FOOD_DB_PASSWORD");
 
     private DataBase() {
-        // Prevent object creation
     }
 
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASS);
+
+        if (USER == null || USER.trim().isEmpty()
+                || PASSWORD == null || PASSWORD.isEmpty()) {
+
+            throw new SQLException(
+                    "Database credentials are not configured. "
+                    + "Please configure FOOD_DB_USER and "
+                    + "FOOD_DB_PASSWORD."
+            );
+        }
+
+        return DriverManager.getConnection(
+                URL,
+                USER,
+                PASSWORD
+        );
     }
 }

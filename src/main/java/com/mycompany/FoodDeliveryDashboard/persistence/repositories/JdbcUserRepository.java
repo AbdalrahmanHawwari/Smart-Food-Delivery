@@ -1,11 +1,11 @@
+
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
-
-import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
+import com.mycompany.FoodDeliveryDashboard.domain.entities.UserCredentials;
 import com.mycompany.FoodDeliveryDashboard.domain.interfaces.UserRepository;
+import com.mycompany.FoodDeliveryDashboard.persistence.database.DataBase;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -13,101 +13,79 @@ import java.util.Optional;
 
 public class JdbcUserRepository implements UserRepository {
 
-    private static final String URL =
-            "jdbc:postgresql://localhost:5432/postgres";
+    @Override
+    public Optional<UserCredentials> findEmployeeByEmail(String email) {
 
-    private static final String DB_USER = "jafar";
+        String sql =
+                "SELECT employee_id, job, status, password "
+                + "FROM public.employee1 "
+                + "WHERE LOWER(email) = LOWER(?)";
 
-    private static final String DB_PASSWORD = "159753";
+        try (Connection connection = DataBase.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-   
-    public Optional<AuthenticatedUser> findEmployeeByCredentials(
-            String email, String password) {
+            statement.setString(1, email);
 
-        String sql = "SELECT employee_id, job, status "
-                   + "FROM employee WHERE email=? AND password=?";
+            try (ResultSet result = statement.executeQuery()) {
 
-        try (Connection con = getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
-
-            pst.setString(1, email);
-            pst.setString(2, password);
-
-            try (ResultSet rs = pst.executeQuery()) {
-
-                if (rs.next()) {
-
-                    String status = rs.getString("status");
-
-                    if (!"active".equalsIgnoreCase(status)) {
-                        throw new IllegalStateException(
-                                "Your employee account is inactive. "
-                                + "You cannot login.");
-                    }
-
-                    AuthenticatedUser user = new AuthenticatedUser(
-                            rs.getInt("employee_id"),
-                            rs.getString("job"),
-                            "EMPLOYEE"
-                    );
-
-                    return Optional.of(user);
+                if (!result.next()) {
+                    return Optional.empty();
                 }
+
+                return Optional.of(
+                        new UserCredentials(
+                                result.getInt("employee_id"),
+                                result.getString("password"),
+                                result.getString("status"),
+                                result.getString("job"),
+                                "EMPLOYEE"
+                        )
+                );
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Error accessing employee database.", e);
+            throw new IllegalStateException(
+                    "Unable to access employee authentication data.",
+                    e
+            );
         }
-
-        return Optional.empty();
     }
 
- 
-    public Optional<AuthenticatedUser> findCustomerByCredentials(
-            String email, String password) {
+    @Override
+    public Optional<UserCredentials> findCustomerByEmail(String email) {
 
-        String sql = "SELECT customer_id, status "
-                   + "FROM Customer WHERE email=? AND password=?";
+        String sql =
+                "SELECT customer_id, status, password "
+                + "FROM public.customer1 "
+                + "WHERE LOWER(email) = LOWER(?)";
 
-        try (Connection con = getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
+        try (Connection connection = DataBase.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            pst.setString(1, email);
-            pst.setString(2, password);
+            statement.setString(1, email);
 
-            try (ResultSet rs = pst.executeQuery()) {
+            try (ResultSet result = statement.executeQuery()) {
 
-                if (rs.next()) {
-
-                    String status = rs.getString("status");
-
-                    if (!"active".equalsIgnoreCase(status)) {
-                        throw new IllegalStateException(
-                                "Your customer account is inactive. "
-                                + "You cannot login.");
-                    }
-
-                    AuthenticatedUser user = new AuthenticatedUser(
-                            rs.getInt("customer_id"),
-                            "CUSTOMER",
-                            "CUSTOMER"
-                    );
-
-                    return Optional.of(user);
+                if (!result.next()) {
+                    return Optional.empty();
                 }
+
+                return Optional.of(
+                        new UserCredentials(
+                                result.getInt("customer_id"),
+                                result.getString("password"),
+                                result.getString("status"),
+                                "CUSTOMER",
+                                "CUSTOMER"
+                        )
+                );
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException(
-                    "Error accessing customer database.", e);
+            throw new IllegalStateException(
+                    "Unable to access customer authentication data.",
+                    e
+            );
         }
-
-        return Optional.empty();
-    }
-
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(
-                URL, DB_USER, DB_PASSWORD);
     }
 }
