@@ -5,7 +5,10 @@ import com.mycompany.FoodDeliveryDashboard.application.services.AuthenticationSe
 import com.mycompany.FoodDeliveryDashboard.application.session.UserSession;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
 import com.mycompany.FoodDeliveryDashboard.domain.exceptions.AccountInactiveException;
+import com.mycompany.FoodDeliveryDashboard.domain.exceptions.EmailNotFoundException;
+import com.mycompany.FoodDeliveryDashboard.domain.exceptions.InvalidPasswordException;
 import com.mycompany.FoodDeliveryDashboard.infrastructure.ApplicationFactory;
+
 
 import java.awt.Color;
 import java.util.Arrays;
@@ -51,6 +54,9 @@ public class Start extends javax.swing.JFrame {
 
         setLocationRelativeTo(null);
         jPanel1.setBackground(new Color(53, 18, 15));
+        
+        jButton1.setBackground(new java.awt.Color(230, 162, 60));
+        jButton1.setForeground(new java.awt.Color(0, 0, 0));
     }
 
     private void initComponents() {
@@ -368,118 +374,110 @@ public class Start extends javax.swing.JFrame {
         jButton1ActionPerformed(evt);
     }
 
-    /**
-     * Login is delegated to the application service.
-     * No SQL or password hashing is performed in this class.
-     */
-    private void jButton1ActionPerformed(
-            java.awt.event.ActionEvent evt
-    ) {
+    // Login is delegated to the application service.
+     
+private void jButton1ActionPerformed(
+        java.awt.event.ActionEvent evt) {
 
-        String email = jTextField1.getText().trim();
-        char[] passwordChars = jPasswordField1.getPassword();
+    String email = jTextField1.getText().trim();
+    char[] passwordChars = jPasswordField1.getPassword();
 
-        if (email.isEmpty() || passwordChars.length == 0) {
+    if (email.isEmpty() || passwordChars.length == 0) {
 
-            Arrays.fill(passwordChars, '\0');
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please enter both email and password.",
-                    "Missing Information",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
-            return;
-        }
-
-        String password = new String(passwordChars);
-
-        // Clear the original character array as soon as possible.
         Arrays.fill(passwordChars, '\0');
 
-        jButton1.setEnabled(false);
+        JOptionPane.showMessageDialog(
+                this,
+                "Please enter both email and password.",
+                "Missing Information",
+                JOptionPane.WARNING_MESSAGE
+        );
 
-        try {
-
-            AuthenticatedUser user =
-                    authenticationService.login(email, password);
-
-            // Store the authenticated user in the central session.
-            UserSession.setUser(user);
-
-            /*
-             * Keep the existing Home_Page constructor for now.
-             * We will update it after reviewing Home_Page.java.
-             */
-          Home_Page homePage = new Home_Page(
-        this,
-        user,
-        ApplicationFactory.createUserProfileService()
-);
-
-homePage.setVisible(true);
-this.setVisible(false);
-
-            jTextField1.setText("");
-            jPasswordField1.setText("");
-
-            this.setLocationRelativeTo(null);
-            this.setVisible(true);
-
-            this.dispose();
-
-        } catch (AccountInactiveException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    e.getMessage(),
-                    "Account Inactive",
-                    JOptionPane.WARNING_MESSAGE
-            );
-
-        } catch (IllegalArgumentException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    e.getMessage(),
-                    "Login Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-
-        } catch (IllegalStateException e) {
-
-            logger.log(Level.SEVERE, "Authentication service error.", e);
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Unable to complete login. Please try again.",
-                    "System Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-
-        } catch (RuntimeException e) {
-
-            logger.log(Level.SEVERE, "Unexpected login error.", e);
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "An unexpected error occurred. Please try again.",
-                    "System Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-
-        } finally {
-
-            // Clear the password from the field and local reference.
-            Arrays.fill(password.toCharArray(), '\0');
-            jPasswordField1.setText("");
-
-            jButton1.setEnabled(true);
-        }
+        return;
     }
 
-    public static void main(String args[]) {
+    String password = new String(passwordChars);
+    Arrays.fill(passwordChars, '\0');
+
+    jButton1.setEnabled(false);
+
+    try {
+
+        AuthenticatedUser user =
+                authenticationService.login(email, password);
+
+        UserSession.setUser(user);
+
+        Home_Page homePage = new Home_Page(
+                this,
+                user,
+                ApplicationFactory.createUserProfileService()
+        );
+
+        jTextField1.setText("");
+        jPasswordField1.setText("");
+
+        homePage.setVisible(true);
+        this.dispose();
+
+} catch (EmailNotFoundException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "No account was found with this email address.",
+            "Email Not Found",
+            JOptionPane.WARNING_MESSAGE
+    );
+
+} catch (InvalidPasswordException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "The password you entered is incorrect.",
+            "Incorrect Password",
+            JOptionPane.WARNING_MESSAGE
+    );
+
+} catch (AccountInactiveException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            e.getMessage(),
+            "Inactive Account",
+            JOptionPane.WARNING_MESSAGE
+    );
+
+} catch (IllegalArgumentException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            e.getMessage(),
+            "Invalid Information",
+            JOptionPane.WARNING_MESSAGE
+    );
+
+} catch (IllegalStateException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "System Error: " + e.getMessage(),
+            "System Error",
+            JOptionPane.ERROR_MESSAGE
+    );
+
+} catch (RuntimeException e) {
+
+    JOptionPane.showMessageDialog(
+            this,
+            "An unexpected error occurred. Please try again.",
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+    );
+}
+}  
+
+
+public static void main(String args[]) {
 
         try {
 

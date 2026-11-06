@@ -1,13 +1,12 @@
 
 package com.mycompany.FoodDeliveryDashboard.domain.interfaces;
 
-import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
+import com.mycompany.FoodDeliveryDashboard.domain.entities.UserCredentials;
 import java.util.Optional;
 
 public interface UserRepository {
 
-    Optional<AuthenticatedUser> authenticate(
-            String email,
-            String password
-    );
+    Optional<UserCredentials> findEmployeeByEmail(String email);
+
+    Optional<UserCredentials> findCustomerByEmail(String email);
 }

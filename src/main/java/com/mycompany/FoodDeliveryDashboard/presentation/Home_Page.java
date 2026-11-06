@@ -57,7 +57,6 @@ public class Home_Page extends javax.swing.JFrame {
 
     /**
      * Shows navigation options according to the user's role.
-     *
      * CUSTOMER can access Restaurants and Orders only.
      * ADMIN can access all dashboard sections.
      */
@@ -65,8 +64,26 @@ public class Home_Page extends javax.swing.JFrame {
 
         boolean isCustomer =
                 "CUSTOMER".equalsIgnoreCase(role);
-
+        boolean isDriver =
+                "Driver".equalsIgnoreCase(role);
         if (isCustomer) {
+
+            // Hide Customers section.
+            jButton1.setVisible(false);
+            jLabel6.setVisible(false);
+
+            // Hide Employees section.
+            jButton3.setVisible(false);
+            jLabel3.setVisible(false);
+
+            // Keep Restaurants and Orders visible.
+            jButton4.setVisible(true);
+            jLabel5.setVisible(true);
+
+            jButton5.setVisible(true);
+            jLabel4.setVisible(true);
+        }
+                if (isDriver) {
 
             // Hide Customers section.
             jButton1.setVisible(false);
@@ -339,6 +356,9 @@ public class Home_Page extends javax.swing.JFrame {
         );
 
         pack();
+setSize(880, 610);
+setResizable(false);
+setLocationRelativeTo(null);
     }
     // </editor-fold>
 
@@ -347,7 +367,7 @@ public class Home_Page extends javax.swing.JFrame {
      */
     private void jButton5ActionPerformed(
             java.awt.event.ActionEvent evt) {
-
+/*
         Orders orders = new Orders(
                 this,
                 userId,
@@ -355,7 +375,7 @@ public class Home_Page extends javax.swing.JFrame {
         );
 
         orders.setVisible(true);
-        this.setVisible(false);
+        this.setVisible(false);*/
     }
 
     /**
@@ -363,7 +383,7 @@ public class Home_Page extends javax.swing.JFrame {
      */
     private void jButton4ActionPerformed(
             java.awt.event.ActionEvent evt) {
-
+/*
         Restaurants restaurants = new Restaurants(
                 this,
                 userId,
@@ -371,7 +391,7 @@ public class Home_Page extends javax.swing.JFrame {
         );
 
         restaurants.setVisible(true);
-        this.setVisible(false);
+        this.setVisible(false);*/
     }
 
     /**
@@ -383,7 +403,7 @@ public class Home_Page extends javax.swing.JFrame {
         if (!"ADMIN".equalsIgnoreCase(role)) {
             return;
         }
-
+/*
         Customers customers = new Customers(
                 this,
                 userId,
@@ -391,7 +411,7 @@ public class Home_Page extends javax.swing.JFrame {
         );
 
         customers.setVisible(true);
-        this.setVisible(false);
+        this.setVisible(false);*/
     }
 
     /**
@@ -403,7 +423,7 @@ public class Home_Page extends javax.swing.JFrame {
         if (!"ADMIN".equalsIgnoreCase(role)) {
             return;
         }
-
+/*
         Employees employees = new Employees(
                 this,
                 userId,
@@ -411,7 +431,7 @@ public class Home_Page extends javax.swing.JFrame {
         );
 
         employees.setVisible(true);
-        this.setVisible(false);
+        this.setVisible(false);*/
     }
 
     /**
