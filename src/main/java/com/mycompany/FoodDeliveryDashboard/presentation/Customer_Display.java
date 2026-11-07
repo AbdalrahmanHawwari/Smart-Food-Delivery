@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.dto.CustomerDTO;
@@ -16,22 +15,37 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
+/**
+ * Represents the display panel interface for viewing existing customer records in a tabular format.
+ * Manages table configuration, custom cell rendering for customer status, and data loading from the service layer.
+ */
 public class Customer_Display extends JPanel {
 
+    // Logger instance for recording system operations, warnings, and runtime errors within this class.
     private static final Logger logger =
             Logger.getLogger(Customer_Display.class.getName());
 
+    // Service layer dependency responsible for fetching customer data from the database.
     private final CustomerService customerService;
 
+    // UI component declarations for layout, scrolling, and data presentation.
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable3;
 
+    // Table model managing rows, columns, and data states for the customer table.
     private DefaultTableModel tableModel;
 
+    /**
+     * Constructs a new Customer_Display panel with the specified customer service dependency.
+     * Validates the service instance, initializes UI components, and configures table properties.
+     * 
+     * @param customerService the business logic service used to retrieve customer data
+     */
     public Customer_Display(CustomerService customerService) {
 
+        // Validate that the injected customer service dependency is not null to prevent null pointer exceptions.
         if (customerService == null) {
             throw new IllegalArgumentException(
                     "CustomerService cannot be null."
@@ -40,6 +54,7 @@ public class Customer_Display extends JPanel {
 
         this.customerService = customerService;
 
+        // Initialize user interface components and configure table structure and behavior.
         initComponents();
         configureTable();
     }
@@ -48,8 +63,13 @@ public class Customer_Display extends JPanel {
     // TABLE CONFIGURATION
     // =========================================================
 
+    /**
+     * Configures the table model, columns, widths, cell editability restrictions,
+     * scroll pane policies, and custom status cell renderers.
+     */
     private void configureTable() {
 
+        // Initialize the table model with defined column names and disable direct cell editing by users.
         tableModel = new DefaultTableModel(
                 new Object[][]{},
                 new String[]{
@@ -73,12 +93,12 @@ public class Customer_Display extends JPanel {
 
         jTable3.setModel(tableModel);
 
+        // Enable horizontal scrolling and disable automatic column stretching.
         jTable3.setAutoResizeMode(
                 JTable.AUTO_RESIZE_OFF
         );
 
-        // Preserve the original column proportions,
-        // adjusted for the removal of the Password column.
+        // Define precise column width constraints to optimize layout presentation.
         int[] widths = {
             85,   // ID
             90,   // First Name
@@ -100,6 +120,7 @@ public class Customer_Display extends JPanel {
                     .setResizable(false);
         }
 
+        // Apply a custom cell renderer to dynamically color table rows/cells based on customer status.
         jTable3.setDefaultRenderer(
                 Object.class,
                 new CustomerStatusRenderer()
@@ -107,8 +128,10 @@ public class Customer_Display extends JPanel {
 
         jTable3.setRowHeight(25);
 
+        // Prevent users from reordering table columns via the header.
         jTable3.getTableHeader().setReorderingAllowed(false);
 
+        // Configure scroll pane display policies and transparency settings.
         jScrollPane2.setHorizontalScrollBarPolicy(
                 javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
         );
@@ -127,14 +150,18 @@ public class Customer_Display extends JPanel {
     // LOAD CUSTOMERS
     // =========================================================
 
+    /**
+     * Clears existing table records, fetches updated customer details from the service layer,
+     * populates the table model, and refreshes the view.
+     */
     public void refreshCustomerData() {
 
-        // Always clear previous records first.
-        // Column headers remain visible even when there are no records.
+        // Always clear previous records first while preserving column headers.
         tableModel.setRowCount(0);
 
         try {
 
+            // Retrieve all customer records from the backend service.
             List<CustomerDTO> customers =
                     customerService.getAllCustomers();
 
@@ -144,6 +171,7 @@ public class Customer_Display extends JPanel {
                 );
             }
 
+            // Map each customer data transfer object to a table row and add it to the model.
             for (CustomerDTO customer : customers) {
 
                 Object[] row = {
@@ -161,6 +189,7 @@ public class Customer_Display extends JPanel {
 
         } catch (RuntimeException ex) {
 
+            // Log unexpected runtime exceptions and present an error dialog to the user.
             logger.log(
                     Level.SEVERE,
                     "Unable to load customers.",
@@ -176,6 +205,7 @@ public class Customer_Display extends JPanel {
             );
         }
 
+        // Force the table to revalidate and repaint its layout with new data.
         jTable3.revalidate();
         jTable3.repaint();
     }
@@ -184,6 +214,10 @@ public class Customer_Display extends JPanel {
     // STATUS RENDERER
     // =========================================================
 
+    /**
+     * A custom table cell renderer that adjusts background cell colors dynamically
+     * depending on the selection state and customer account status (active, inactive).
+     */
     private static class CustomerStatusRenderer
             extends DefaultTableCellRenderer {
 
@@ -206,6 +240,7 @@ public class Customer_Display extends JPanel {
                             column
                     );
 
+            // Retrieve the status value from the model for the specified row.
             Object statusValue =
                     table.getModel().getValueAt(row, 6);
 
@@ -213,6 +248,7 @@ public class Customer_Display extends JPanel {
                     ? ""
                     : statusValue.toString();
 
+            // Apply distinct background colors based on row selection and active/inactive status.
             if (isSelected) {
 
                 component.setBackground(
@@ -244,6 +280,11 @@ public class Customer_Display extends JPanel {
     // GETTERS
     // =========================================================
 
+    /**
+     * Returns the underlying JTable component used to display customer records.
+     * 
+     * @return the customer JTable instance
+     */
     public JTable getCustomerTable() {
         return jTable3;
     }
@@ -252,6 +293,9 @@ public class Customer_Display extends JPanel {
     // ORIGINAL NETBEANS DESIGN
     // =========================================================
 
+    /**
+     * Initializes, configures, and lays out all UI components generated by NetBeans Form Designer.
+     */
     @SuppressWarnings("unchecked")
     private void initComponents() {
 
@@ -264,6 +308,7 @@ public class Customer_Display extends JPanel {
 
         jPanel2.setOpaque(false);
 
+        // Configure the header title label styling.
         jLabel2.setBackground(
                 new java.awt.Color(255, 204, 153)
         );
@@ -293,7 +338,7 @@ public class Customer_Display extends JPanel {
 
         jScrollPane2.setOpaque(false);
 
-        // The actual model is configured in configureTable().
+        // Attach initial structural model to the table (subsequently overridden in configureTable).
         jTable3.setModel(
                 new javax.swing.table.DefaultTableModel(
                         new Object[][]{},
@@ -311,6 +356,7 @@ public class Customer_Display extends JPanel {
 
         jScrollPane2.setViewportView(jTable3);
 
+        // Configure layout constraints for container panel elements.
         javax.swing.GroupLayout jPanel2Layout =
                 new javax.swing.GroupLayout(jPanel2);
 

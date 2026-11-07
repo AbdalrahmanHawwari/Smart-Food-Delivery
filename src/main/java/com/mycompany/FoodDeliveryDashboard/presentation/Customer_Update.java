@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.dto.CustomerDTO;
@@ -23,17 +22,31 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 import javax.swing.border.Border;
 
+/**
+ * Represents the panel interface for updating existing customer details within the system.
+ * Handles form component initialization, input validation, numeric restriction filters, and customer update transactions.
+ */
 public class Customer_Update extends JPanel {
 
+    // Logger instance for recording system events, warnings, and runtime update errors.
     private static final Logger LOGGER =
             Logger.getLogger(Customer_Update.class.getName());
 
+    // Service layer dependency responsible for handling customer search and modification logic.
     private final CustomerService customerService;
 
+    // Standard border configuration applied to UI labels for consistent styling.
     Border border2 = BorderFactory.createLineBorder(Color.BLACK, 2);
 
+    /**
+     * Constructs a new Customer_Update panel with the specified customer service dependency.
+     * Validates the service instance, initializes UI components, applies styling rules, and sets up numeric document filters.
+     * 
+     * @param customerService the business logic service used to manage and update customer records
+     */
     public Customer_Update(CustomerService customerService) {
 
+        // Validate that the injected customer service dependency is not null to prevent null pointer exceptions.
         if (customerService == null) {
             throw new IllegalArgumentException(
                     "CustomerService cannot be null."
@@ -42,8 +55,10 @@ public class Customer_Update extends JPanel {
 
         this.customerService = customerService;
 
+        // Initialize and lay out all graphical components on the panel.
         initComponents();
 
+        // Group form labels together to apply uniform visual styling in a loop.
         JLabel[] labels = {
             jLabel3, jLabel4, jLabel5, jLabel6, jLabel7, jLabel9
         };
@@ -58,6 +73,7 @@ public class Customer_Update extends JPanel {
 
         NumericDocumentFilter filter = new NumericDocumentFilter();
 
+        // Restrict customer ID and phone number input fields to numeric digits only.
         ((AbstractDocument) jTextField4.getDocument())
                 .setDocumentFilter(filter);
 
@@ -65,6 +81,10 @@ public class Customer_Update extends JPanel {
                 .setDocumentFilter(filter);
     }
 
+    /**
+     * Initializes, configures, and positions all UI components (buttons, text fields, and labels)
+     * within the panel using GroupLayout.
+     */
     @SuppressWarnings("unchecked")
     private void initComponents() {
 
@@ -89,12 +109,14 @@ public class Customer_Update extends JPanel {
         jPanel2.setForeground(new java.awt.Color(255, 255, 51));
         jPanel2.setOpaque(false);
 
+        // Configure the update submission button styling and register its action event listener.
         jButton5.setBackground(new java.awt.Color(230, 162, 60));
         jButton5.setFont(new java.awt.Font("Segoe UI", 0, 18));
         jButton5.setForeground(new java.awt.Color(0, 0, 0));
         jButton5.setText("Update");
         jButton5.addActionListener(evt -> jButton5ActionPerformed(evt));
 
+        // Configure the header title label appearance.
         jLabel1.setBackground(new java.awt.Color(255, 204, 153));
         jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24));
         jLabel1.setForeground(new java.awt.Color(0, 0, 0));
@@ -119,6 +141,7 @@ public class Customer_Update extends JPanel {
         jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel6.setText("Password");
 
+        // Apply custom color themes to text fields.
         jTextField4.setBackground(new java.awt.Color(53, 18, 15));
         jTextField4.setForeground(new java.awt.Color(255, 240, 217));
 
@@ -152,6 +175,7 @@ public class Customer_Update extends JPanel {
         jTextField10.setBackground(new java.awt.Color(53, 18, 15));
         jTextField10.setForeground(new java.awt.Color(255, 240, 217));
 
+        // Setup horizontal and vertical layout constraints for container panel components.
         javax.swing.GroupLayout jPanel2Layout =
                 new javax.swing.GroupLayout(jPanel2);
 
@@ -378,11 +402,18 @@ public class Customer_Update extends JPanel {
         );
     }
 
+  /**
+   * Handles the update button click event, validates form inputs, verifies customer ID existence,
+   * preserves existing gender attributes, and persists customer profile updates via the service layer.
+   * 
+   * @param evt the action event triggered by clicking the update button
+   */
   private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {
 
     char[] passwordChars = null;
 
     try {
+        // Retrieve and sanitize text input values from form fields.
         String firstName = jTextField7.getText().trim();
         String lastName = jTextField9.getText().trim();
         String email = jTextField5.getText().trim();
@@ -392,6 +423,7 @@ public class Customer_Update extends JPanel {
         passwordChars = jTextField6.getPassword();
         String password = new String(passwordChars);
 
+        // Validate that mandatory fields are fully populated.
         if (firstName.isEmpty()
                 || lastName.isEmpty()
                 || email.isEmpty()
@@ -407,7 +439,7 @@ public class Customer_Update extends JPanel {
 
         int customerId = Integer.parseInt(customerIdStr);
 
-        // Retrieve the existing customer.
+        // Retrieve the existing customer record to verify existence and fetch unedited properties.
         List<CustomerDTO> customers =
                 customerService.searchCustomers(
                         customerId, null, null, null, null
@@ -421,9 +453,10 @@ public class Customer_Update extends JPanel {
             return;
         }
 
-        // Preserve the existing value without displaying or editing it.
+        // Preserve the existing gender value without displaying or editing it in the update panel.
         String existingGender = customers.get(0).getGender();
 
+        // Invoke service layer method to update customer details.
         customerService.updateCustomer(
                 customerId,
                 firstName,
@@ -439,6 +472,7 @@ public class Customer_Update extends JPanel {
                 "Customer updated successfully!"
         );
 
+        // Clear password field after successful update.
         jTextField6.setText("");
 
     } catch (NumberFormatException nfe) {
@@ -450,6 +484,7 @@ public class Customer_Update extends JPanel {
 
     } catch (Exception e) {
 
+        // Log runtime errors and present a descriptive error dialog to the user.
         LOGGER.log(Level.SEVERE, "Error updating customer.", e);
 
         JOptionPane.showMessageDialog(
@@ -458,12 +493,17 @@ public class Customer_Update extends JPanel {
         );
 
     } finally {
+        // Securely wipe sensitive password characters from memory.
         if (passwordChars != null) {
             Arrays.fill(passwordChars, '\0');
         }
     }
 }
-    private static class NumericDocumentFilter extends DocumentFilter {
+
+  /**
+   * A custom document filter that restricts text input strictly to numeric digits (0-9).
+   */
+  private static class NumericDocumentFilter extends DocumentFilter {
 
         @Override
         public void insertString(
@@ -472,6 +512,7 @@ public class Customer_Update extends JPanel {
                 String string,
                 AttributeSet attr) throws BadLocationException {
 
+            // Allow insertion only if the text contains strictly numeric digits.
             if (string != null && string.matches("[0-9]+")) {
                 super.insertString(fb, offset, string, attr);
             }
@@ -485,6 +526,7 @@ public class Customer_Update extends JPanel {
                 String text,
                 AttributeSet attrs) throws BadLocationException {
 
+            // Allow replacement only if replacement text is empty or numeric.
             if (text == null || text.matches("[0-9]*")) {
                 super.replace(fb, offset, length, text, attrs);
             }

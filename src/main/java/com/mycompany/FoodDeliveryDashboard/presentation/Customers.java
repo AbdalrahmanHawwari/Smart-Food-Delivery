@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.services.CustomerService;
@@ -23,6 +22,10 @@ import javax.swing.WindowConstants;
 import org.netbeans.lib.awtextra.AbsoluteConstraints;
 import org.netbeans.lib.awtextra.AbsoluteLayout;
 
+/**
+ * Represents the main dashboard window frame for managing customer operations.
+ * Coordinates sidebar navigation, CardLayout view switching, role-based permission controls, and UI layout design.
+ */
 public class Customers extends JFrame {
 
     private static final java.util.logging.Logger logger =
@@ -68,11 +71,20 @@ public class Customers extends JFrame {
 
     private javax.swing.JPanel jPanel3;
 
+    /**
+     * Constructs a new Customers frame with the specified parent window, service dependency, and permission flags.
+     * Validates dependencies, initializes layout components, populates child pages, and centers the window.
+     * 
+     * @param parent the parent application window
+     * @param customerService the business logic service handling customer operations
+     * @param canManageCustomers flag indicating whether the user possesses administrative management privileges
+     */
     public Customers(
             JFrame parent,
             CustomerService customerService,
             boolean canManageCustomers) {
 
+        // Validate that the injected customer service dependency is not null to prevent null pointer exceptions.
         if (customerService == null) {
             throw new IllegalArgumentException(
                     "CustomerService cannot be null."
@@ -83,8 +95,10 @@ public class Customers extends JFrame {
         this.customerService = customerService;
         this.canManageCustomers = canManageCustomers;
 
+        // Initialize user interface components.
         initComponents();
 
+        // Initialize and register child customer management pages.
         initializePages();
 
         setLocationRelativeTo(parent);
@@ -92,7 +106,10 @@ public class Customers extends JFrame {
 
     // INITIALIZE CUSTOMER PAGES
     
-
+    /**
+     * Instantiates customer management panels (Display, Search, Add, Update),
+     * configures CardLayout containers, and applies role-based permission restrictions.
+     */
     private void initializePages() {
 
         card = new CardLayout();
@@ -108,6 +125,7 @@ public class Customers extends JFrame {
         TopPanel1.add(CustomerDisplay, "display");
         TopPanel1.add(CustomerSearch, "search");
 
+        // If the user has management privileges, initialize and add Add/Update panels; otherwise, hide restricted controls.
         if (canManageCustomers) {
 
             CustomerAdd =
@@ -127,12 +145,17 @@ public class Customers extends JFrame {
             hideSearchManagementButtons();
         }
 
-        // Display is the default page.
+        // Display is set as the default active page view.
         showPage("display");
     }
 
     // HIDE ADMIN CONTROLS
 
+    /**
+     * Disables and hides administrative action buttons for users lacking management permissions.
+     * 
+     * @param button the target button component to hide
+     */
     private void hideButton(JButton button) {
 
         button.setEnabled(false);
@@ -142,6 +165,9 @@ public class Customers extends JFrame {
         button.setBorderPainted(false);
     }
 
+    /**
+     * Hides administrative mutation buttons (delete, deactivating, reactivating) within the search panel view.
+     */
     private void hideSearchManagementButtons() {
 
         hideButton(CustomerSearch.getb1());
@@ -151,8 +177,15 @@ public class Customers extends JFrame {
 
     // PAGE NAVIGATION
 
+    /**
+     * Switches the visible card panel in the main content area, updates sidebar button highlights,
+     * and triggers data refresh callbacks when switching to display views.
+     * 
+     * @param pageName the identifier string of the target page view
+     */
     private void showPage(String pageName) {
 
+        // Prevent unauthorized access to restricted administrative views.
         if (!canManageCustomers
                 && ("add".equals(pageName)
                 || "update".equals(pageName))) {
@@ -164,13 +197,14 @@ public class Customers extends JFrame {
 
         resetButtonColors();
 
+        // Highlight the active navigation button and execute view-specific initialization routines.
         switch (pageName) {
 
             case "display":
 
                 jButton6.setBackground(selectedColor);
 
-                // Reload customers whenever Display is opened.
+                // Reload customer records whenever the Display panel is activated.
                 CustomerDisplay.refreshCustomerData();
 
                 break;
@@ -202,6 +236,9 @@ public class Customers extends JFrame {
         TopPanel1.repaint();
     }
 
+    /**
+     * Resets all sidebar navigation button background colors back to their standard default state.
+     */
     private void resetButtonColors() {
 
         jButton6.setBackground(normalColor);
@@ -212,6 +249,10 @@ public class Customers extends JFrame {
 
     // ORIGINAL NETBEANS UI DESIGN
 
+    /**
+     * Initializes, configures, and lays out all window frame components, sidebars, background images,
+     * and absolute positioning constraints.
+     */
     private void initComponents() {
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -235,7 +276,7 @@ jButton7 = createNavigationButton("Search");
 jButton8 = createNavigationButton("Update");
 jButton9 = createNavigationButton("Add");
 
-// Connect navigation buttons to their actions.
+// Connect navigation buttons to their respective action handlers.
 jButton6.addActionListener(evt -> jButton6ActionPerformed(evt));
 jButton7.addActionListener(evt -> jButton7ActionPerformed(evt));
 jButton8.addActionListener(evt -> jButton8ActionPerformed(evt));
@@ -462,7 +503,7 @@ jButton9.addActionListener(evt -> jButton9ActionPerformed(evt));
                 )
         );
 
-        // Ensure the background stays behind the content.
+        // Ensure proper Z-order rendering so backgrounds stay behind content panels.
         getContentPane().setComponentZOrder(TopPanel1, 0);
         getContentPane().setComponentZOrder(jLabel4, 1);
         getContentPane().setComponentZOrder(jPanel3, 2);
@@ -476,6 +517,12 @@ jButton9.addActionListener(evt -> jButton9ActionPerformed(evt));
 
     // NAVIGATION BUTTON DESIGN
 
+    /**
+     * Creates and configures a uniform navigation sidebar button with custom styles and fonts.
+     * 
+     * @param text the label text to display on the navigation button
+     * @return the configured JButton instance
+     */
     private JButton createNavigationButton(String text) {
 
         JButton button = new JButton();
@@ -502,30 +549,55 @@ jButton9.addActionListener(evt -> jButton9ActionPerformed(evt));
 
     // BUTTON ACTIONS
 
+    /**
+     * Handles the display navigation button click event to switch to the customer display view.
+     * 
+     * @param evt the action event triggered by clicking the display button
+     */
     private void jButton6ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
         showPage("display");
     }
 
+    /**
+     * Handles the search navigation button click event to switch to the customer search view.
+     * 
+     * @param evt the action event triggered by clicking the search button
+     */
     private void jButton7ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
         showPage("search");
     }
 
+    /**
+     * Handles the update navigation button click event to switch to the customer update view.
+     * 
+     * @param evt the action event triggered by clicking the update button
+     */
     private void jButton8ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
         showPage("update");
     }
 
+    /**
+     * Handles the add navigation button click event to switch to the customer creation view.
+     * 
+     * @param evt the action event triggered by clicking the add button
+     */
     private void jButton9ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
         showPage("add");
     }
 
+    /**
+     * Handles the back button click event to restore the parent window and dispose of the current frame.
+     * 
+     * @param evt the action event triggered by clicking the back button
+     */
     private void jButton10ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
@@ -538,6 +610,11 @@ jButton9.addActionListener(evt -> jButton9ActionPerformed(evt));
 
     // MAIN - TESTING
 
+    /**
+     * Main entry point for standalone application testing and LookAndFeel configuration.
+     * 
+     * @param args command-line arguments
+     */
     public static void main(String args[]) {
 
         java.awt.EventQueue.invokeLater(() -> {

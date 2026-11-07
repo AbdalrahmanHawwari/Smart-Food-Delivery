@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.dto.CustomerDTO;
@@ -33,28 +32,39 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
+/**
+ * Represents the search panel interface for querying, filtering, and managing customer records.
+ * Handles search parameters, status filtering, table display formatting, and administrative actions like deletion or deactivation.
+ */
 public class Customer_Search extends JPanel {
 
+    // Logger instance for recording system operations, warnings, and runtime errors within this class.
     private static final Logger LOGGER =
             Logger.getLogger(Customer_Search.class.getName());
 
+    // Service layer dependency responsible for handling customer search and management queries.
     private final CustomerService customerService;
 
+    // UI panel container for form components.
     private JPanel jPanel6;
 
+    // Text fields for capturing search query criteria (ID, First Name, Last Name, Email).
     private JTextField jTextField25;
     private JTextField jTextField26;
     private JTextField jTextField27;
     private JTextField jTextField28;
 
+    // Action buttons for performing searches and administrative state changes.
     private JButton jButton9;
     private JButton jButton3;
     private JButton jButton2;
     private JButton jButton1;
 
+    // Status checkboxes used to filter customer records by active or inactive states.
     private JCheckBox jCheckBox1;
     private JCheckBox jCheckBox2;
 
+    // UI labels defining field titles and layout headers.
     private JLabel jLabel1;
     private JLabel jLabel2;
     private JLabel jLabel3;
@@ -62,13 +72,22 @@ public class Customer_Search extends JPanel {
     private JLabel jLabel5;
     private JLabel jLabel14;
 
+    // Scroll pane and table components for presenting search results.
     private JScrollPane jScrollPane2;
     private JTable jTable1;
 
+    // Table model managing rows, columns, and data states for customer search results.
     private DefaultTableModel tableModel;
 
+    /**
+     * Constructs a new Customer_Search panel with the specified customer service dependency.
+     * Validates the service instance, initializes UI components, configures tables, filters, and action listeners.
+     * 
+     * @param customerService the business logic service used to query and manage customer records
+     */
     public Customer_Search(CustomerService customerService) {
 
+        // Validate that the injected customer service dependency is not null to prevent null pointer exceptions.
         if (customerService == null) {
             throw new IllegalArgumentException(
                     "CustomerService cannot be null."
@@ -77,12 +96,17 @@ public class Customer_Search extends JPanel {
 
         this.customerService = customerService;
 
+        // Initialize user interface components, table properties, input filters, and event actions.
         initComponents();
         configureTable();
         configureFilters();
         configureActions();
     }
 
+    /**
+     * Initializes, configures, and positions all UI components (text fields, checkboxes, buttons, labels, and table)
+     * within the panel using GroupLayout.
+     */
     private void initComponents() {
 
         jPanel6 = new JPanel();
@@ -135,14 +159,14 @@ public class Customer_Search extends JPanel {
         configureTextFields();
         configureButtons();
 
-        // Original checkbox appearance
+        // Configure checkbox background colors and opacity styles.
         jCheckBox1.setBackground(new Color(53, 18, 15));
         jCheckBox2.setBackground(new Color(53, 18, 15));
 
         jCheckBox1.setOpaque(true);
         jCheckBox2.setOpaque(true);
 
-        // Original Search By title
+        // Configure the main "Search By" header label appearance.
         jLabel5.setBackground(new Color(255, 204, 153));
         jLabel5.setFont(new Font("Segoe UI", Font.PLAIN, 24));
         jLabel5.setForeground(Color.BLACK);
@@ -154,7 +178,7 @@ public class Customer_Search extends JPanel {
         );
         jLabel5.setOpaque(true);
 
-        // Original Status label
+        // Configure the status label appearance.
         jLabel14.setBackground(new Color(255, 204, 0));
         jLabel14.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         jLabel14.setForeground(Color.BLACK);
@@ -166,7 +190,7 @@ public class Customer_Search extends JPanel {
         );
         jLabel14.setOpaque(true);
 
-        // Original table settings
+        // Configure table interaction settings.
         jTable1.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         jTable1.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
@@ -459,6 +483,9 @@ public class Customer_Search extends JPanel {
         );
     }
 
+    /**
+     * Applies uniform visual styling, borders, and dimensions to all search filter labels.
+     */
     private void configureLabels() {
 
         JLabel[] labels = {
@@ -479,6 +506,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Applies custom background colors, text colors, and alignment to input search text fields.
+     */
     private void configureTextFields() {
 
         JTextField[] fields = {
@@ -496,6 +526,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Configures custom color themes, fonts, and borders for all control buttons.
+     */
     private void configureButtons() {
 
         JButton[] buttons = {
@@ -516,6 +549,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Configures table row height, column widths, selection modes, and custom cell renderers.
+     */
     private void configureTable() {
 
         jTable1.setFont(new Font("Segoe UI", Font.PLAIN, 13));
@@ -549,12 +585,18 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Attaches numeric validation document filters to ID-specific text fields.
+     */
     private void configureFilters() {
 
         ((AbstractDocument) jTextField25.getDocument())
                 .setDocumentFilter(new NumericFilter());
     }
 
+    /**
+     * Registers action listeners for search execution and administrative modification buttons.
+     */
     private void configureActions() {
 
         jButton9.addActionListener(e -> performSearch());
@@ -566,6 +608,9 @@ public class Customer_Search extends JPanel {
         jButton3.addActionListener(e -> reactivateSelectedCustomer());
     }
 
+    /**
+     * Validates status checkbox selections and initiates customer search routines.
+     */
     private void performSearch() {
 
         boolean active = jCheckBox1.isSelected();
@@ -594,6 +639,11 @@ public class Customer_Search extends JPanel {
         loadCustomers(status);
     }
 
+    /**
+     * Queries the service layer using search field values and status filters, then populates the table model.
+     * 
+     * @param status the customer status filter string (active, inactive, or null)
+     */
     private void loadCustomers(String status) {
 
         try {
@@ -656,6 +706,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Deletes the currently selected customer record after user confirmation.
+     */
     private void deleteSelectedCustomer() {
 
         Integer customerId = getSelectedCustomerId();
@@ -699,6 +752,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Deactivates the currently selected customer account after user confirmation.
+     */
     private void deactivateSelectedCustomer() {
 
         Integer customerId = getSelectedCustomerId();
@@ -746,6 +802,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Reactivates the currently selected customer account after user confirmation.
+     */
     private void reactivateSelectedCustomer() {
 
         Integer customerId = getSelectedCustomerId();
@@ -793,6 +852,11 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * Retrieves the unique customer ID corresponding to the currently selected table row.
+     * 
+     * @return the customer ID integer, or null if no row is selected
+     */
     private Integer getSelectedCustomerId() {
 
         int selectedRow = jTable1.getSelectedRow();
@@ -814,6 +878,9 @@ public class Customer_Search extends JPanel {
         return (Integer) tableModel.getValueAt(modelRow, 0);
     }
 
+    /**
+     * Refreshes search results after performing an administrative mutation action.
+     */
     private void refreshAfterAction() {
 
         boolean active = jCheckBox1.isSelected();
@@ -830,6 +897,12 @@ public class Customer_Search extends JPanel {
         loadCustomers(status);
     }
 
+    /**
+     * Unwraps exception causes to extract a clean, descriptive error message.
+     * 
+     * @param ex the throwable exception object
+     * @return a user-friendly error message string
+     */
     private String getErrorMessage(Throwable ex) {
 
         Throwable current = ex;
@@ -859,10 +932,18 @@ public class Customer_Search extends JPanel {
         return jButton3;
     }
 
+    /**
+     * Returns the underlying JTable component used to display search results.
+     * 
+     * @return the search result JTable instance
+     */
     public JTable getCustomerTable() {
         return jTable1;
     }
 
+    /**
+     * A custom table cell renderer that dynamically colors table rows based on selection state and customer status.
+     */
     private static class CustomerTableRenderer
             extends DefaultTableCellRenderer {
 
@@ -890,6 +971,7 @@ public class Customer_Search extends JPanel {
             Object statusValue =
                     table.getModel().getValueAt(modelRow, 6);
 
+            // Apply distinct background highlighting based on selection and status values.
             if (isSelected) {
 
                 component.setBackground(new Color(180, 180, 255));
@@ -917,6 +999,9 @@ public class Customer_Search extends JPanel {
         }
     }
 
+    /**
+     * A custom document filter that restricts text input strictly to numeric digits (0-9).
+     */
     private static class NumericFilter extends DocumentFilter {
 
         @Override

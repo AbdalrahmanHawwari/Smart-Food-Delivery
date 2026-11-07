@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.Customer;
@@ -9,8 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * JDBC-based implementation of the CustomerRepository interface.
+ * Handles database persistence operations, SQL execution, transaction management, and ResultSet mapping for customer records.
+ */
 public class JdbcCustomerRepository implements CustomerRepository {
 
+    /**
+     * Inserts a new customer record into the public.customer1 table and returns the generated customer ID.
+     * 
+     * @param customer the customer entity containing details to add
+     * @return the generated unique identifier (ID) of the newly created customer
+     */
     @Override
     public int add(Customer customer) {
 
@@ -43,6 +52,11 @@ public class JdbcCustomerRepository implements CustomerRepository {
         }
     }
 
+    /**
+     * Updates an existing customer record in the database, conditionally updating the password if provided.
+     * 
+     * @param customer the customer entity containing updated field values
+     */
     @Override
     public void update(Customer customer) {
 
@@ -83,6 +97,12 @@ public class JdbcCustomerRepository implements CustomerRepository {
         }
     }
 
+    /**
+     * Permanently deletes a customer record from the database after verifying that no related orders exist.
+     * Operates inside a transactional block with explicit commit/rollback handling.
+     * 
+     * @param customerId the unique identifier of the customer to delete
+     */
     @Override
     public void delete(int customerId) {
 
@@ -119,75 +139,86 @@ public class JdbcCustomerRepository implements CustomerRepository {
         }
     }
 
+    /**
+     * Deactivates a customer account after ensuring they have no active/pending (non-canceled, non-complete) orders.
+     * Operates inside a transactional block with explicit commit/rollback handling.
+     * 
+     * @param customerId the unique identifier of the customer to deactivate
+     */
     @Override
+    public void deactivate(int customerId) {
 
-public void deactivate(int customerId) {
+        try (Connection con = DataBase.getConnection()) {
 
-    try (Connection con = DataBase.getConnection()) {
+            con.setAutoCommit(false);
 
-        con.setAutoCommit(false);
+            try {
+                // Check whether the customer has any non-completed
+                // and non-canceled orders.
+                String checkSql =
+                        "SELECT EXISTS ("
+                        + "SELECT 1 FROM public.orders1 "
+                        + "WHERE customer_id=? "
+                        + "AND COALESCE(LOWER(order_status), '') "
+                        + "NOT IN ('canceled', 'complete')"
+                        + ")";
 
-        try {
-            // Check whether the customer has any non-completed
-            // and non-canceled orders.
-            String checkSql =
-                    "SELECT EXISTS ("
-                    + "SELECT 1 FROM public.orders1 "
-                    + "WHERE customer_id=? "
-                    + "AND COALESCE(LOWER(order_status), '') "
-                    + "NOT IN ('canceled', 'complete')"
-                    + ")";
+                try (PreparedStatement ps = con.prepareStatement(checkSql)) {
 
-            try (PreparedStatement ps = con.prepareStatement(checkSql)) {
+                    ps.setInt(1, customerId);
 
-                ps.setInt(1, customerId);
+                    try (ResultSet rs = ps.executeQuery()) {
 
-                try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next() && rs.getBoolean(1)) {
 
-                    if (rs.next() && rs.getBoolean(1)) {
-
-                        throw new SQLException(
-                                "Cannot deactivate this customer because "
-                                + "they have orders that are not Canceled "
-                                + "or Complete."
-                        );
+                            throw new SQLException(
+                                    "Cannot deactivate this customer because "
+                                    + "they have orders that are not Canceled "
+                                    + "or Complete."
+                            );
+                        }
                     }
                 }
-            }
 
-            // Deactivate customer only if all orders are
-            // Canceled or Complete, or no orders exist.
-            String updateSql =
-                    "UPDATE public.customer1 "
-                    + "SET status='inactive' "
-                    + "WHERE customer_id=?";
+                // Deactivate customer only if all orders are
+                // Canceled or Complete, or no orders exist.
+                String updateSql =
+                        "UPDATE public.customer1 "
+                        + "SET status='inactive' "
+                        + "WHERE customer_id=?";
 
-            try (PreparedStatement ps =
-                    con.prepareStatement(updateSql)) {
+                try (PreparedStatement ps =
+                        con.prepareStatement(updateSql)) {
 
-                ps.setInt(1, customerId);
+                    ps.setInt(1, customerId);
 
-                if (ps.executeUpdate() == 0) {
-                    throw new SQLException("Customer not found.");
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("Customer not found.");
+                    }
                 }
-            }
 
-            con.commit();
+                con.commit();
+
+            } catch (SQLException ex) {
+
+                con.rollback();
+                throw ex;
+            }
 
         } catch (SQLException ex) {
 
-            con.rollback();
-            throw ex;
+            throw new RuntimeException(
+                    "Could not deactivate customer: " + ex.getMessage(),
+                    ex
+            );
         }
-
-    } catch (SQLException ex) {
-
-        throw new RuntimeException(
-                "Could not deactivate customer: " + ex.getMessage(),
-                ex
-        );
     }
-}
+
+    /**
+     * Reactivates a customer account by setting its status back to 'active'.
+     * 
+     * @param customerId the unique identifier of the customer to reactivate
+     */
     @Override
     public void reactivate(int customerId) {
 
@@ -209,12 +240,27 @@ public void deactivate(int customerId) {
         }
     }
 
+    /**
+     * Retrieves all customer records from the database.
+     * 
+     * @return a list containing all customer entities
+     */
     @Override
     public List<Customer> findAll() {
 
         return search(null, null, null, null, null);
     }
 
+    /**
+     * Searches for customer records matching optional dynamic filters (ID, first name, last name, email, and status).
+     * 
+     * @param customerId optional customer ID filter
+     * @param firstName optional first name query string
+     * @param lastName optional last name query string
+     * @param email optional email query string
+     * @param status optional account status filter
+     * @return a list of customer entities matching the specified search parameters
+     */
     @Override
     public List<Customer> search(
             Integer customerId,
@@ -282,6 +328,12 @@ public void deactivate(int customerId) {
         }
     }
 
+    /**
+     * Finds and retrieves a specific customer entity by its unique identifier.
+     * 
+     * @param customerId the unique identifier of the customer to locate
+     * @return an Optional containing the customer entity if found, or empty otherwise
+     */
     @Override
     public Optional<Customer> findById(int customerId) {
 
@@ -308,6 +360,13 @@ public void deactivate(int customerId) {
         }
     }
 
+    /**
+     * Maps the current row of a ResultSet to a Customer domain entity object.
+     * 
+     * @param rs the database result set positioned at the target row
+     * @return the populated Customer entity
+     * @throws SQLException if column retrieval fails
+     */
     private Customer mapCustomer(ResultSet rs) throws SQLException {
 
         return new Customer(
@@ -322,6 +381,14 @@ public void deactivate(int customerId) {
         );
     }
 
+    /**
+     * Checks whether the specified customer has any existing orders recorded in the orders table.
+     * 
+     * @param con the active database connection
+     * @param customerId the unique identifier of the customer
+     * @return true if orders exist for the customer, false otherwise
+     * @throws SQLException if the query execution fails
+     */
     private boolean hasOrders(Connection con, int customerId)
             throws SQLException {
 

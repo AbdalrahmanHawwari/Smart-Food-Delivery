@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.application.services;
 
 import com.mycompany.FoodDeliveryDashboard.application.dto.CustomerDTO;
@@ -10,14 +9,34 @@ import com.mycompany.FoodDeliveryDashboard.persistence.repositories.CustomerRepo
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Service layer component responsible for executing business logic, validation rules,
+ * security hashing, and transactional coordination for customer operations.
+ */
 public class CustomerService {
 
     private final CustomerRepository repository;
 
+    /**
+     * Constructs a new CustomerService with the specified customer repository dependency.
+     * 
+     * @param repository the data access repository for customer persistence
+     */
     public CustomerService(CustomerRepository repository) {
         this.repository = repository;
     }
 
+    /**
+     * Validates input parameters and credentials, hashes the password, and creates a new active customer record.
+     * 
+     * @param firstName the customer's first name
+     * @param lastName the customer's last name
+     * @param email the customer's email address
+     * @param phone the customer's phone number
+     * @param gender the customer's gender ("M" or "F")
+     * @param password the raw plaintext password
+     * @return the generated unique identifier of the newly created customer
+     */
     public int addCustomer(
             String firstName,
             String lastName,
@@ -46,6 +65,17 @@ public class CustomerService {
         return repository.add(customer);
     }
 
+    /**
+     * Updates an existing customer's profile details, optionally hashing and updating their password if a new one is provided.
+     * 
+     * @param customerId the unique identifier of the customer to update
+     * @param firstName the updated first name
+     * @param lastName the updated last name
+     * @param email the updated email address
+     * @param phone the updated phone number
+     * @param gender the customer's gender
+     * @param newPassword the new plaintext password, or null/empty to preserve the existing password
+     */
     public void updateCustomer(
             int customerId,
             String firstName,
@@ -89,6 +119,11 @@ public class CustomerService {
         repository.update(updated);
     }
 
+    /**
+     * Deletes a customer record by ID after verifying ID validity and dependency constraints.
+     * 
+     * @param customerId the unique identifier of the customer to delete
+     */
     public void deleteCustomer(int customerId) {
 
         if (customerId <= 0) {
@@ -98,6 +133,11 @@ public class CustomerService {
         repository.delete(customerId);
     }
 
+    /**
+     * Deactivates a customer account by ID after validating order statuses.
+     * 
+     * @param customerId the unique identifier of the customer to deactivate
+     */
     public void deactivateCustomer(int customerId) {
 
         if (customerId <= 0) {
@@ -107,6 +147,11 @@ public class CustomerService {
         repository.deactivate(customerId);
     }
 
+    /**
+     * Reactivates a customer account by ID, setting its status back to active.
+     * 
+     * @param customerId the unique identifier of the customer to reactivate
+     */
     public void reactivateCustomer(int customerId) {
 
         if (customerId <= 0) {
@@ -116,10 +161,25 @@ public class CustomerService {
         repository.reactivate(customerId);
     }
 
+    /**
+     * Retrieves all customer records converted into presentation-ready DTOs.
+     * 
+     * @return a list of all CustomerDTO objects
+     */
     public List<CustomerDTO> getAllCustomers() {
         return convert(repository.findAll());
     }
 
+    /**
+     * Searches for customer records matching optional dynamic criteria and returns them as DTOs.
+     * 
+     * @param id optional customer ID filter
+     * @param firstName optional first name filter
+     * @param lastName optional last name filter
+     * @param email optional email filter
+     * @param status optional status filter
+     * @return a list of matching CustomerDTO objects
+     */
     public List<CustomerDTO> searchCustomers(
             Integer id,
             String firstName,
@@ -136,6 +196,12 @@ public class CustomerService {
         ));
     }
 
+    /**
+     * Converts a list of Customer domain entities into a list of CustomerDTO transfer objects.
+     * 
+     * @param customers the list of customer domain entities
+     * @return the corresponding list of CustomerDTOs
+     */
     private List<CustomerDTO> convert(List<Customer> customers) {
 
         List<CustomerDTO> result = new ArrayList<>();
@@ -156,6 +222,11 @@ public class CustomerService {
         return result;
     }
 
+    /**
+     * Validates that a password meets security criteria (minimum 8 characters).
+     * 
+     * @param password the plaintext password to validate
+     */
     private void validatePassword(String password) {
 
         if (password == null || password.length() < 8) {
@@ -166,6 +237,15 @@ public class CustomerService {
         }
     }
 
+    /**
+     * Validates customer demographic attributes, name length constraints, email format, phone digits, and gender selection.
+     * 
+     * @param firstName the customer's first name
+     * @param lastName the customer's last name
+     * @param email the customer's email address
+     * @param phone the customer's phone number
+     * @param gender the customer's gender
+     */
     private void validate(
             String firstName,
             String lastName,
