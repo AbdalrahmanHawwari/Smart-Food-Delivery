@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.UserProfile;
@@ -11,9 +10,24 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+/**
+ * JDBC-based implementation of the UserProfileRepository interface
+ * within the Food Delivery Dashboard application.
+ * Handles database queries to retrieve customer and employee profile information by ID.
+ */
 public class JdbcUserProfileRepository
         implements UserProfileRepository {
 
+    /**
+     * Retrieves a user profile by unique user identifier and account type.
+     * Queries the appropriate database table (customer1 or employee1) depending on the account type.
+     *
+     * @param userId      The unique user identifier (must be positive).
+     * @param accountType The account type of the user (e.g., CUSTOMER, EMPLOYEE).
+     * @return An Optional containing the UserProfile if found, or empty otherwise.
+     * @throws IllegalArgumentException if userId is invalid or accountType is null, empty, or unsupported.
+     * @throws RuntimeException         if a database access error occurs during profile retrieval.
+     */
     @Override
     public Optional<UserProfile> findById(
             int userId,

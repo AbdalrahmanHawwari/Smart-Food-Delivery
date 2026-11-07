@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.infrastructure.security;
 
 import java.security.GeneralSecurityException;
@@ -10,23 +9,44 @@ import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
+/**
+ * Utility class providing secure password hashing and verification services
+ * using the PBKDF2WithHmacSHA256 algorithm within the Food Delivery Dashboard application.
+ * Handles secure random salt generation, iteration configuration, and constant-time hash comparisons.
+ */
 public final class PasswordHasher {
 
+    /** The cryptographic algorithm used for password hashing and key derivation. */
     private static final String ALGORITHM =
             "PBKDF2WithHmacSHA256";
 
+    /** The number of hashing iterations to enhance security against brute-force attacks. */
     private static final int ITERATIONS = 210000;
 
+    /** The byte length used for generating secure cryptographic salts. */
     private static final int SALT_LENGTH = 16;
 
+    /** The derived key length in bits for the password hash. */
     private static final int KEY_LENGTH = 256;
 
+    /** Secure random number generator for creating salts. */
     private static final SecureRandom RANDOM =
             new SecureRandom();
 
+    /**
+     * Private constructor to prevent instantiation of this utility security class.
+     */
     private PasswordHasher() {
     }
 
+    /**
+     * Generates a secure cryptographic hash for the given plain-text password
+     * incorporating a randomly generated salt and configured iterations.
+     *
+     * @param password The raw plain-text password string.
+     * @return A formatted storage string containing the algorithm identifier, iterations, salt, and hash.
+     * @throws IllegalArgumentException if the password is null or empty.
+     */
     public static String hash(String password) {
 
         if (password == null || password.isEmpty()) {
@@ -53,6 +73,13 @@ public final class PasswordHasher {
                 + Base64.getEncoder().encodeToString(passwordHash);
     }
 
+    /**
+     * Verifies a plain-text password against a previously generated and stored hash string.
+     *
+     * @param password   The raw plain-text password to verify.
+     * @param storedHash The formatted hash string retrieved from persistent storage.
+     * @return true if the password matches the stored hash, false otherwise.
+     */
     public static boolean verify(
             String password,
             String storedHash) {
@@ -112,6 +139,16 @@ public final class PasswordHasher {
         }
     }
 
+    /**
+     * Helper method to derive a secret key hash from a password, salt, and iteration count
+     * using PBEKeySpec and SecretKeyFactory. Clears sensitive password data from memory upon completion.
+     *
+     * @param password   The password character array.
+     * @param salt       The cryptographic salt byte array.
+     * @param iterations The number of derivation iterations.
+     * @return A byte array representing the derived password hash.
+     * @throws IllegalStateException if the hashing algorithm is unsupported or fails.
+     */
     private static byte[] generateHash(
             char[] password,
             byte[] salt,

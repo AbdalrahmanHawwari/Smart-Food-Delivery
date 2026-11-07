@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.services.AuthenticationService;
@@ -9,7 +8,6 @@ import com.mycompany.FoodDeliveryDashboard.domain.exceptions.EmailNotFoundExcept
 import com.mycompany.FoodDeliveryDashboard.domain.exceptions.InvalidPasswordException;
 import com.mycompany.FoodDeliveryDashboard.infrastructure.ApplicationFactory;
 
-
 import java.awt.Color;
 import java.util.Arrays;
 import java.util.logging.Level;
@@ -17,26 +15,39 @@ import java.util.logging.Logger;
 
 import javax.swing.JOptionPane;
 
+/**
+ * Represents the main login window (JFrame) of the Food Delivery Dashboard application.
+ * Handles user authentication input, UI state management, login delegation to {@link AuthenticationService},
+ * and navigation to the main dashboard upon successful authentication.
+ */
 public class Start extends javax.swing.JFrame {
 
+    /** Logger for recording application events, UI warnings, and errors. */
     private static final Logger logger =
             Logger.getLogger(Start.class.getName());
 
+    /** Service responsible for handling user authentication logic. */
     private final AuthenticationService authenticationService;
 
+    /** Tracks whether the password text field echo characters are visible. */
     private boolean visible = false;
+    
+    /** Stores the default password echo character for toggle visibility functionality. */
     private char defaultEchoChar;
 
     /**
-     * Default constructor.
-     * AuthenticationService is provided by ApplicationFactory.
+     * Default constructor for the Start login frame.
+     * Initializes the authentication service using the {@link ApplicationFactory}.
      */
     public Start() {
         this(ApplicationFactory.createAuthenticationService());
     }
 
     /**
-     * Constructor injection.
+     * Constructor injection for the Start login frame.
+     *
+     * @param authenticationService The authentication service instance to be used.
+     * @throws IllegalArgumentException if authenticationService is null.
      */
     public Start(AuthenticationService authenticationService) {
 
@@ -59,6 +70,10 @@ public class Start extends javax.swing.JFrame {
         jButton1.setForeground(new java.awt.Color(0, 0, 0));
     }
 
+    /**
+     * Initializes and lays out GUI components on the frame.
+     * Generated automatically by the GUI builder and custom-styled.
+     */
     private void initComponents() {
 
         jDesktopPane1 = new javax.swing.JDesktopPane();
@@ -348,6 +363,11 @@ public class Start extends javax.swing.JFrame {
         pack();
     }
 
+    /**
+     * Handles action events on the email text field, shifting focus to the password field.
+     *
+     * @param evt The action event triggered.
+     */
     private void jTextField1ActionPerformed(
             java.awt.event.ActionEvent evt
     ) {
@@ -355,7 +375,9 @@ public class Start extends javax.swing.JFrame {
     }
 
     /**
-     * Shows or hides the password.
+     * Shows or hides the password characters based on the checkbox selection state.
+     *
+     * @param evt The action event triggered by toggling the checkbox.
      */
     private void jCheckBox1ActionPerformed(
             java.awt.event.ActionEvent evt
@@ -368,116 +390,133 @@ public class Start extends javax.swing.JFrame {
         }
     }
 
+    /**
+     * Handles action events on the password field, triggering login execution.
+     *
+     * @param evt The action event triggered.
+     */
     private void jPasswordField1ActionPerformed(
             java.awt.event.ActionEvent evt
     ) {
         jButton1ActionPerformed(evt);
     }
 
-    // Login is delegated to the application service.
-     
-private void jButton1ActionPerformed(
+    /**
+     * Handles login button action events. Validates input fields, delegates authentication
+     * to {@link AuthenticationService}, stores user session, and opens the main dashboard on success.
+     * Catches and displays appropriate warning or error dialogs for domain and system exceptions.
+     *
+     * @param evt The action event triggered by clicking the login button.
+     */
+    private void jButton1ActionPerformed(
         java.awt.event.ActionEvent evt) {
 
-    String email = jTextField1.getText().trim();
-    char[] passwordChars = jPasswordField1.getPassword();
+        String email = jTextField1.getText().trim();
+        char[] passwordChars = jPasswordField1.getPassword();
 
-    if (email.isEmpty() || passwordChars.length == 0) {
+        if (email.isEmpty() || passwordChars.length == 0) {
 
+            Arrays.fill(passwordChars, '\0');
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter both email and password.",
+                    "Missing Information",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        String password = new String(passwordChars);
         Arrays.fill(passwordChars, '\0');
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Please enter both email and password.",
-                "Missing Information",
-                JOptionPane.WARNING_MESSAGE
-        );
+        jButton1.setEnabled(false);
 
-        return;
+        try {
+
+            AuthenticatedUser user =
+                    authenticationService.login(email, password);
+
+            UserSession.setUser(user);
+
+            Home_Page homePage = new Home_Page(
+                    this,
+                    user,
+                    ApplicationFactory.createUserProfileService()
+            );
+
+            jTextField1.setText("");
+            jPasswordField1.setText("");
+
+            homePage.setVisible(true);
+            this.dispose();
+
+        } catch (EmailNotFoundException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No account was found with this email address.",
+                    "Email Not Found",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+        } catch (InvalidPasswordException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "The password you entered is incorrect.",
+                    "Incorrect Password",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+        } catch (AccountInactiveException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Inactive Account",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Invalid Information",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+        } catch (IllegalStateException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "System Error: " + e.getMessage(),
+                    "System Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+        } catch (RuntimeException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "An unexpected error occurred. Please try again.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        } finally {
+            jButton1.setEnabled(true);
+        }
     }
 
-    String password = new String(passwordChars);
-    Arrays.fill(passwordChars, '\0');
-
-    jButton1.setEnabled(false);
-
-    try {
-
-        AuthenticatedUser user =
-                authenticationService.login(email, password);
-
-        UserSession.setUser(user);
-
-        Home_Page homePage = new Home_Page(
-                this,
-                user,
-                ApplicationFactory.createUserProfileService()
-        );
-
-        jTextField1.setText("");
-        jPasswordField1.setText("");
-
-        homePage.setVisible(true);
-        this.dispose();
-
-} catch (EmailNotFoundException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            "No account was found with this email address.",
-            "Email Not Found",
-            JOptionPane.WARNING_MESSAGE
-    );
-
-} catch (InvalidPasswordException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            "The password you entered is incorrect.",
-            "Incorrect Password",
-            JOptionPane.WARNING_MESSAGE
-    );
-
-} catch (AccountInactiveException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            e.getMessage(),
-            "Inactive Account",
-            JOptionPane.WARNING_MESSAGE
-    );
-
-} catch (IllegalArgumentException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            e.getMessage(),
-            "Invalid Information",
-            JOptionPane.WARNING_MESSAGE
-    );
-
-} catch (IllegalStateException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            "System Error: " + e.getMessage(),
-            "System Error",
-            JOptionPane.ERROR_MESSAGE
-    );
-
-} catch (RuntimeException e) {
-
-    JOptionPane.showMessageDialog(
-            this,
-            "An unexpected error occurred. Please try again.",
-            "Error",
-            JOptionPane.ERROR_MESSAGE
-    );
-}
-}  
-
-
-public static void main(String args[]) {
+    /**
+     * Main entry point for the application. Sets the Nimbus look and feel
+     * and launches the login frame on the Event Dispatch Thread (EDT).
+     *
+     * @param args Command line arguments.
+     */
+    public static void main(String args[]) {
 
         try {
 
@@ -505,6 +544,7 @@ public static void main(String args[]) {
         );
     }
 
+    /* Swing GUI component declarations */
     private javax.swing.JButton jButton1;
     private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JDesktopPane jDesktopPane1;
