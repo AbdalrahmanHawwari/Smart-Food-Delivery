@@ -2,10 +2,23 @@
 package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.services.UserProfileService;
+import com.mycompany.FoodDeliveryDashboard.application.services.CustomerService;
 import com.mycompany.FoodDeliveryDashboard.application.session.UserSession;
+import com.mycompany.FoodDeliveryDashboard.application.services.EmployeeService;
+import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcEmployeeRepository;
+import com.mycompany.FoodDeliveryDashboard.presentation.Employees;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
+import com.mycompany.FoodDeliveryDashboard.application.services.RestaurantsService;
+import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcRestaurantsRepository;
+import com.mycompany.FoodDeliveryDashboard.presentation.Restaurants;
+import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcUserProfileRepository;
+import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcCustomerRepository;
+
+import com.mycompany.FoodDeliveryDashboard.presentation.Customers;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -56,54 +69,33 @@ public class Home_Page extends javax.swing.JFrame {
     }
 
     /**
-     * Shows navigation options according to the user's role.
-     * CUSTOMER can access Restaurants and Orders only.
-     * ADMIN can access all dashboard sections.
+     * Configures dashboard sections according to user permissions.
      */
     private void configureDashboard() {
 
-        boolean isCustomer =
-                "CUSTOMER".equalsIgnoreCase(role);
-        boolean isDriver =
-                "Driver".equalsIgnoreCase(role);
-        if (isCustomer) {
+        boolean isCustomer = authenticatedUser.isCustomer();
+        boolean isDriver = authenticatedUser.isDriver();
+        boolean isAdmin = authenticatedUser.isAdmin();
 
-            // Hide Customers section.
-            jButton1.setVisible(false);
-            jLabel6.setVisible(false);
+        // Customers section
+        jButton1.setVisible(isAdmin);
+        jLabel3.setVisible(isAdmin);
 
-            // Hide Employees section.
-            jButton3.setVisible(false);
-            jLabel3.setVisible(false);
+        // Employees section
+        jButton3.setVisible(isAdmin);
+        jLabel6.setVisible(isAdmin);
 
-            // Keep Restaurants and Orders visible.
-            jButton4.setVisible(true);
-            jLabel5.setVisible(true);
+        // Restaurants section
+        jButton4.setVisible(true);
+        jLabel5.setVisible(true);
 
-            jButton5.setVisible(true);
-            jLabel4.setVisible(true);
-        }
-                if (isDriver) {
-
-            // Hide Customers section.
-            jButton1.setVisible(false);
-            jLabel6.setVisible(false);
-
-            // Hide Employees section.
-            jButton3.setVisible(false);
-            jLabel3.setVisible(false);
-
-            // Keep Restaurants and Orders visible.
-            jButton4.setVisible(true);
-            jLabel5.setVisible(true);
-
-            jButton5.setVisible(true);
-            jLabel4.setVisible(true);
-        }
+        // Orders section
+        jButton5.setVisible(true);
+        jLabel4.setVisible(true);
     }
 
     /**
-     * Loads the user's display name through the application service.
+     * Loads the user's display name.
      */
     private void loadUserName() {
 
@@ -152,7 +144,10 @@ public class Home_Page extends javax.swing.JFrame {
 
         jLabel1.setText("jLabel1");
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(
+                javax.swing.WindowConstants.EXIT_ON_CLOSE
+        );
+
         setTitle("Home Page");
 
         getContentPane().setLayout(
@@ -163,6 +158,7 @@ public class Home_Page extends javax.swing.JFrame {
         jButton1.setBackground(new java.awt.Color(219, 20, 20));
         jButton1.setForeground(new java.awt.Color(0, 0, 0));
         jButton1.setText("Customers");
+
         jButton1.addActionListener(
                 evt -> jButton1ActionPerformed(evt)
         );
@@ -178,6 +174,7 @@ public class Home_Page extends javax.swing.JFrame {
         jButton3.setBackground(new java.awt.Color(219, 20, 20));
         jButton3.setForeground(new java.awt.Color(0, 0, 0));
         jButton3.setText("Employees");
+
         jButton3.addActionListener(
                 evt -> jButton3ActionPerformed(evt)
         );
@@ -194,9 +191,19 @@ public class Home_Page extends javax.swing.JFrame {
         jButton4.setForeground(new java.awt.Color(0, 0, 0));
         jButton4.setText("Restaurants");
         jButton4.setIconTextGap(0);
-        jButton4.setMaximumSize(new java.awt.Dimension(99, 23));
-        jButton4.setMinimumSize(new java.awt.Dimension(99, 23));
-        jButton4.setPreferredSize(new java.awt.Dimension(99, 23));
+
+        jButton4.setMaximumSize(
+                new java.awt.Dimension(99, 23)
+        );
+
+        jButton4.setMinimumSize(
+                new java.awt.Dimension(99, 23)
+        );
+
+        jButton4.setPreferredSize(
+                new java.awt.Dimension(99, 23)
+        );
+
         jButton4.addActionListener(
                 evt -> jButton4ActionPerformed(evt)
         );
@@ -212,6 +219,7 @@ public class Home_Page extends javax.swing.JFrame {
         jButton5.setBackground(new java.awt.Color(219, 20, 20));
         jButton5.setForeground(new java.awt.Color(0, 0, 0));
         jButton5.setText("Orders");
+
         jButton5.addActionListener(
                 evt -> jButton5ActionPerformed(evt)
         );
@@ -334,12 +342,12 @@ public class Home_Page extends javax.swing.JFrame {
                 evt -> jButton7ActionPerformed(evt)
         );
 
-        getContentPane().add(
-                jButton7,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        10, 570, -1, -1
-                )
-        );
+       getContentPane().add(
+        jButton7,
+        new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                760, 545, 100, 30
+        )
+);
 
         // Background image
         jLabel9.setIcon(
@@ -354,11 +362,17 @@ public class Home_Page extends javax.swing.JFrame {
                         -140, 0, 1160, 610
                 )
         );
-
+        
+        // Keep the background behind all dashboard components.
+getContentPane().setComponentZOrder(
+        jLabel9,
+        getContentPane().getComponentCount() - 1
+);
         pack();
-setSize(880, 610);
-setResizable(false);
-setLocationRelativeTo(null);
+         
+        setSize(880, 610);
+        setResizable(false);
+        setLocationRelativeTo(null);
     }
     // </editor-fold>
 
@@ -367,32 +381,30 @@ setLocationRelativeTo(null);
      */
     private void jButton5ActionPerformed(
             java.awt.event.ActionEvent evt) {
-/*
-        Orders orders = new Orders(
-                this,
-                userId,
-                role
-        );
 
-        orders.setVisible(true);
-        this.setVisible(false);*/
+        // Orders navigation will be connected separately.
     }
 
     /**
      * Opens Restaurants screen.
      */
-    private void jButton4ActionPerformed(
-            java.awt.event.ActionEvent evt) {
-/*
-        Restaurants restaurants = new Restaurants(
-                this,
-                userId,
-                role
-        );
+   private void jButton4ActionPerformed(
+        java.awt.event.ActionEvent evt) {
 
-        restaurants.setVisible(true);
-        this.setVisible(false);*/
-    }
+    RestaurantsService restaurantsService =
+            new RestaurantsService(
+                    new JdbcRestaurantsRepository()
+            );
+
+    Restaurants restaurants = new Restaurants(
+            this,
+            restaurantsService,
+            !"CUSTOMER".equalsIgnoreCase(Role)
+    );
+
+    restaurants.setVisible(true);
+    this.setVisible(false);
+}
 
     /**
      * Opens Customers screen.
@@ -400,47 +412,105 @@ setLocationRelativeTo(null);
     private void jButton1ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
-        if (!"ADMIN".equalsIgnoreCase(role)) {
+        if (!authenticatedUser.isAdmin()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "You are not authorized to manage customers.",
+                    "Access denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return;
         }
-/*
-        Customers customers = new Customers(
-                this,
-                userId,
-                role
-        );
 
-        customers.setVisible(true);
-        this.setVisible(false);*/
+        try {
+
+            CustomerService customerService =
+                    new CustomerService(
+                            new JdbcCustomerRepository()
+                    );
+
+            Customers customers = new Customers(
+                    this,
+                    customerService,
+                    true
+            );
+
+            customers.setVisible(true);
+            this.setVisible(false);
+
+        } catch (RuntimeException e) {
+
+            logger.log(
+                    Level.SEVERE,
+                    "Could not open Customers screen.",
+                    e
+            );
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not open Customers screen:\n"
+                            + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     /**
      * Opens Employees screen.
      */
-    private void jButton3ActionPerformed(
-            java.awt.event.ActionEvent evt) {
+ private void jButton3ActionPerformed(
+        java.awt.event.ActionEvent evt) {
 
-        if (!"ADMIN".equalsIgnoreCase(role)) {
-            return;
-        }
-/*
+    if (!authenticatedUser.isAdmin()) {
+        JOptionPane.showMessageDialog(
+                this,
+                "You are not authorized to manage employees.",
+                "Access denied",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    try {
+
+        EmployeeService employeeService =
+                new EmployeeService(
+                        new JdbcEmployeeRepository()
+                );
+
         Employees employees = new Employees(
                 this,
-                userId,
-                role
+                employeeService,
+                true
         );
 
         employees.setVisible(true);
-        this.setVisible(false);*/
-    }
+        this.setVisible(false);
 
+    } catch (RuntimeException e) {
+
+        logger.log(
+                Level.SEVERE,
+                "Could not open Employees screen.",
+                e
+        );
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Could not open Employees screen:\n"
+                        + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}
     /**
      * Logs out and returns to login screen.
      */
     private void jButton7ActionPerformed(
             java.awt.event.ActionEvent evt) {
 
-        // Clear authenticated user session.
         UserSession.clear();
 
         if (mainFrame != null) {
@@ -452,10 +522,53 @@ setLocationRelativeTo(null);
         this.dispose();
     }
 
+    /**
+     * Main method for direct testing of Home_Page.
+     */
     public static void main(String args[]) {
 
         java.awt.EventQueue.invokeLater(() -> {
-            new Start().setVisible(true);
+
+            try {
+
+                // Test user information
+                int userId = 1;
+                String role = "ADMIN";
+                String accountType = "EMPLOYEE";
+
+                AuthenticatedUser authenticatedUser =
+                        new AuthenticatedUser(
+                                userId,
+                                role,
+                                accountType
+                        );
+
+                UserProfileService userProfileService =
+                        new UserProfileService(
+                                new JdbcUserProfileRepository()
+                        );
+
+                Home_Page homePage = new Home_Page(
+                        null,
+                        authenticatedUser,
+                        userProfileService
+                );
+
+                homePage.setLocationRelativeTo(null);
+                homePage.setVisible(true);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+
+                JOptionPane.showMessageDialog(
+                        null,
+                        "Could not open Home Page:\n"
+                                + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         });
     }
 

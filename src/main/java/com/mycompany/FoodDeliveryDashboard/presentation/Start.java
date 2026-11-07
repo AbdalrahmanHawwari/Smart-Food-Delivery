@@ -376,6 +376,7 @@ public class Start extends javax.swing.JFrame {
 
     // Login is delegated to the application service.
      
+
 private void jButton1ActionPerformed(
         java.awt.event.ActionEvent evt) {
 
@@ -399,6 +400,7 @@ private void jButton1ActionPerformed(
     String password = new String(passwordChars);
     Arrays.fill(passwordChars, '\0');
 
+    // Disable the button while login is processing.
     jButton1.setEnabled(false);
 
     try {
@@ -420,61 +422,74 @@ private void jButton1ActionPerformed(
         homePage.setVisible(true);
         this.dispose();
 
-} catch (EmailNotFoundException e) {
+    } catch (EmailNotFoundException e) {
 
-    JOptionPane.showMessageDialog(
-            this,
-            "No account was found with this email address.",
-            "Email Not Found",
-            JOptionPane.WARNING_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                "No account was found with this email address.",
+                "Email Not Found",
+                JOptionPane.WARNING_MESSAGE
+        );
 
-} catch (InvalidPasswordException e) {
+    } catch (InvalidPasswordException e) {
 
-    JOptionPane.showMessageDialog(
-            this,
-            "The password you entered is incorrect.",
-            "Incorrect Password",
-            JOptionPane.WARNING_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                "The password you entered is incorrect.",
+                "Incorrect Password",
+                JOptionPane.WARNING_MESSAGE
+        );
 
-} catch (AccountInactiveException e) {
+    } catch (AccountInactiveException e) {
 
-    JOptionPane.showMessageDialog(
-            this,
-            e.getMessage(),
-            "Inactive Account",
-            JOptionPane.WARNING_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                e.getMessage(),
+                "Inactive Account",
+                JOptionPane.WARNING_MESSAGE
+        );
 
-} catch (IllegalArgumentException e) {
+    } catch (IllegalArgumentException e) {
 
-    JOptionPane.showMessageDialog(
-            this,
-            e.getMessage(),
-            "Invalid Information",
-            JOptionPane.WARNING_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                e.getMessage(),
+                "Invalid Information",
+                JOptionPane.WARNING_MESSAGE
+        );
 
-} catch (IllegalStateException e) {
+    } catch (IllegalStateException e) {
 
-    JOptionPane.showMessageDialog(
-            this,
-            "System Error: " + e.getMessage(),
-            "System Error",
-            JOptionPane.ERROR_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                "System Error: " + e.getMessage(),
+                "System Error",
+                JOptionPane.ERROR_MESSAGE
+        );
 
-} catch (RuntimeException e) {
+    } catch (RuntimeException e) {
 
-    JOptionPane.showMessageDialog(
-            this,
-            "An unexpected error occurred. Please try again.",
-            "Error",
-            JOptionPane.ERROR_MESSAGE
-    );
+        JOptionPane.showMessageDialog(
+                this,
+                "An unexpected error occurred. Please try again.",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+
+    } finally {
+
+        // Always restore the login button after processing.
+        jButton1.setEnabled(true);
+
+        jButton1.setBackground(
+                new java.awt.Color(230, 162, 60)
+        );
+
+        jButton1.setForeground(
+                new java.awt.Color(0, 0, 0)
+        );
+    }
 }
-}  
 
 
 public static void main(String args[]) {
