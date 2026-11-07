@@ -1,4 +1,4 @@
-package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
+package com.mycompany.FoodDeliveryDashboard.domain.interfaces;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.Employee;
 

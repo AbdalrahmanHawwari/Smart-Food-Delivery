@@ -4,7 +4,7 @@ import com.mycompany.FoodDeliveryDashboard.application.dto.EmployeeDTO;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.Employee;
 import com.mycompany.FoodDeliveryDashboard.domain.exceptions.EmployeeException;
 import com.mycompany.FoodDeliveryDashboard.infrastructure.security.PasswordHasher;
-import com.mycompany.FoodDeliveryDashboard.persistence.repositories.EmployeeRepository;
+import com.mycompany.FoodDeliveryDashboard.domain.interfaces.EmployeeRepository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

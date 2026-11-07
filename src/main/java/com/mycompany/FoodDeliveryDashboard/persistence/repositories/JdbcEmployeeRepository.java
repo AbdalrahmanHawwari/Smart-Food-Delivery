@@ -2,6 +2,7 @@ package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.Employee;
 import com.mycompany.FoodDeliveryDashboard.persistence.database.DataBase;
+import com.mycompany.FoodDeliveryDashboard.domain.interfaces.EmployeeRepository;
 
 import java.sql.Connection;
 import java.sql.Date;
