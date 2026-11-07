@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.application.services;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
@@ -12,10 +11,23 @@ import com.mycompany.FoodDeliveryDashboard.infrastructure.security.PasswordHashe
 import java.util.Locale;
 import java.util.Optional;
 
+/**
+ * Service class managing user authentication and login logic in the Food Delivery Dashboard application.
+ * Handles credential verification for both employees and customers, password hash checking,
+ * account status validation, and role-based access checks.
+ */
 public class AuthenticationService {
 
+    /** Repository instance for user credentials and account retrieval. */
     private final UserRepository userRepository;
 
+    /**
+     * Constructs a new AuthenticationService.
+     * Validates that the provided user repository is not null.
+     *
+     * @param userRepository The UserRepository instance.
+     * @throws IllegalArgumentException if userRepository is null.
+     */
     public AuthenticationService(UserRepository userRepository) {
 
         if (userRepository == null) {
@@ -27,6 +39,19 @@ public class AuthenticationService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Authenticates a user by email and password.
+     * Searches employee accounts first, then customer accounts if no employee is found.
+     *
+     * @param email    The user's email address.
+     * @param password The raw password string.
+     * @return An AuthenticatedUser object representing the successfully authenticated session.
+     * @throws IllegalArgumentException   if email or password is null/empty.
+     * @throws EmailNotFoundException     if no account matches the given email.
+     * @throws InvalidPasswordException   if password verification fails.
+     * @throws AccountInactiveException   if the account status is inactive.
+     * @throws IllegalStateException      if an employee account has an unsupported role.
+     */
     public AuthenticatedUser login(String email, String password) {
 
         if (email == null || email.trim().isEmpty()) {
@@ -60,6 +85,17 @@ public class AuthenticationService {
         );
     }
 
+    /**
+     * Helper method to authenticate a user credentials record by verifying the password hash,
+     * account activity status, and validating employee roles.
+     *
+     * @param credentials The UserCredentials record found.
+     * @param password    The raw password to verify.
+     * @return An AuthenticatedUser object upon successful validation.
+     * @throws InvalidPasswordException   if password verification fails.
+     * @throws AccountInactiveException   if the account is inactive.
+     * @throws IllegalStateException      if employee role is neither ADMIN nor DRIVER.
+     */
     private AuthenticatedUser authenticateAccount(
             UserCredentials credentials,
             String password) {

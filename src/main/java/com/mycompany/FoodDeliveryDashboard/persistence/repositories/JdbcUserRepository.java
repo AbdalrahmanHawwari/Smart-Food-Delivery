@@ -1,4 +1,3 @@
-
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.UserCredentials;
@@ -11,8 +10,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+/**
+ * JDBC-based implementation of the UserRepository interface
+ * within the Food Delivery Dashboard application.
+ * Handles database queries to retrieve authentication credentials for employees and customers by email.
+ */
 public class JdbcUserRepository implements UserRepository {
 
+    /**
+     * Searches for an employee user credentials record in the database by email address,
+     * performing a case-insensitive match on the email field.
+     *
+     * @param email The email address to search for.
+     * @return An Optional containing the UserCredentials if found, or empty otherwise.
+     * @throws IllegalStateException if a database access error occurs during employee lookup.
+     */
     @Override
     public Optional<UserCredentials> findEmployeeByEmail(String email) {
 
@@ -51,6 +63,14 @@ public class JdbcUserRepository implements UserRepository {
         }
     }
 
+    /**
+     * Searches for a customer user credentials record in the database by email address,
+     * performing a case-insensitive match on the email field.
+     *
+     * @param email The email address to search for.
+     * @return An Optional containing the UserCredentials if found, or empty otherwise.
+     * @throws IllegalStateException if a database access error occurs during customer lookup.
+     */
     @Override
     public Optional<UserCredentials> findCustomerByEmail(String email) {
 
