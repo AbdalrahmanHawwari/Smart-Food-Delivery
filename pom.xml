@@ -18,8 +18,8 @@
         <jacoco.version>0.8.13</jacoco.version>
 
         <!-- ===== SonarCloud: replace YOUR_ORG with your SonarCloud organization key ===== -->
-        <sonar.organization>YOUR_ORG</sonar.organization>
-        <sonar.projectKey>YOUR_ORG_Smart-Food-Delivery</sonar.projectKey>
+        <sonar.organization>abdalrahmanhawwari</sonar.organization>
+        <sonar.projectKey>AbdalrahmanHawwari_Smart-Food-Delivery</sonar.projectKey>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <!-- Old NetBeans copy (bin) and the local jar repository (lib) are not project code. -->
