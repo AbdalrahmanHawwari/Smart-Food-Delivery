@@ -449,7 +449,7 @@ class AdminModulesGuiTest {
         JTable table = Gui.field(search, "table");
 
         Gui.click(Gui.button(search, "Search"));
-        Gui.type(search, "nameField", "fries");
+        Gui.type(search, "nameField", "grill");
         Gui.click(Gui.button(search, "Search"));
         assertEquals(1, table.getRowCount());
         Gui.answerYes(false);

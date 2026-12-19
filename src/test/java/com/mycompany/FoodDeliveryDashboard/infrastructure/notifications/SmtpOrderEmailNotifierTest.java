@@ -3,7 +3,18 @@ package com.mycompany.FoodDeliveryDashboard.infrastructure.notifications;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.security.KeyStore;
+import java.security.cert.X509Certificate;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -160,5 +171,147 @@ class SmtpOrderEmailNotifierTest {
 
         assertThrows(Exception.class, () -> notifier.sendStatusChangedEmail(
                 "c@mail.com", 5, "Pending", "Approved", "Nablus", null));
+    }
+
+    // ------------------------------------------------------------ full send over STARTTLS
+
+    private static final char[] STORE_PASSWORD = "changeit".toCharArray();
+
+    /** Creates a throw-away self-signed certificate for the fake SMTP server (uses the JDK keytool). */
+    private static SSLContext serverTlsContext() throws Exception {
+        File dir = Files.createTempDirectory("smtp-tls").toFile();
+        File store = new File(dir, "server.p12");
+        String keytool = System.getProperty("java.home") + File.separator + "bin" + File.separator + "keytool";
+        Process process = new ProcessBuilder(keytool, "-genkeypair", "-alias", "smtp", "-keyalg", "RSA",
+                "-keysize", "2048", "-dname", "CN=localhost", "-validity", "2", "-storetype", "PKCS12",
+                "-keystore", store.getAbsolutePath(), "-storepass", "changeit", "-keypass", "changeit")
+                .redirectErrorStream(true).start();
+        process.getInputStream().readAllBytes();
+        if (process.waitFor() != 0) {
+            throw new IllegalStateException("keytool failed");
+        }
+        KeyStore keyStore = KeyStore.getInstance("PKCS12");
+        try (InputStream in = new FileInputStream(store)) {
+            keyStore.load(in, STORE_PASSWORD);
+        }
+        KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        kmf.init(keyStore, STORE_PASSWORD);
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(kmf.getKeyManagers(), null, null);
+        return context;
+    }
+
+    /** Client side for the test only: trusts the fake server's self-signed certificate. */
+    private static SSLContext trustAllContext() throws Exception {
+        TrustManager trustAll = new X509TrustManager() {
+            @Override public void checkClientTrusted(X509Certificate[] chain, String authType) { }
+            @Override public void checkServerTrusted(X509Certificate[] chain, String authType) { }
+            @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+        };
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(null, new TrustManager[]{trustAll}, null);
+        return context;
+    }
+
+    /**
+     * Fake SMTP server: plain greeting, STARTTLS, then the whole conversation over TLS.
+     * {@code authAnswer} lets a test reject the login.
+     */
+    private int startTlsServer(SSLContext tls, String authAnswer) throws IOException {
+        server = new ServerSocket(0);
+        Thread thread = new Thread(() -> {
+            try (Socket plain = server.accept()) {
+                BufferedReader in = new BufferedReader(new InputStreamReader(plain.getInputStream(),
+                        StandardCharsets.UTF_8));
+                PrintWriter out = new PrintWriter(plain.getOutputStream(), true);
+                out.print("220 fake smtp ready\r\n");
+                out.flush();
+                received.add(in.readLine());
+                out.print("250-hello\r\n250 STARTTLS\r\n");
+                out.flush();
+                received.add(in.readLine());
+                out.print("220 go ahead\r\n");
+                out.flush();
+                try (SSLSocket secure = (SSLSocket) tls.getSocketFactory()
+                        .createSocket(plain, null, plain.getPort(), true)) {
+                    secure.setUseClientMode(false);
+                    secure.startHandshake();
+                    BufferedReader sin = new BufferedReader(new InputStreamReader(secure.getInputStream(),
+                            StandardCharsets.UTF_8));
+                    PrintWriter sout = new PrintWriter(secure.getOutputStream(), true);
+                    String[] answers = {"250 hello again", "334 VXNlcm5hbWU6", "334 UGFzc3dvcmQ6", authAnswer,
+                        "250 ok", "250 ok", "354 send data"};
+                    for (String answer : answers) {
+                        received.add(sin.readLine());
+                        sout.print(answer + "\r\n");
+                        sout.flush();
+                    }
+                    String line;
+                    while ((line = sin.readLine()) != null && !".".equals(line)) {
+                        received.add(line);
+                    }
+                    sout.print("250 queued\r\n");
+                    sout.flush();
+                    received.add(sin.readLine());
+                    sout.print("221 bye\r\n");
+                    sout.flush();
+                }
+            } catch (IOException ignored) {
+                // test finished
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+        return server.getLocalPort();
+    }
+
+    @Test
+    void sendsCompleteEmailOverStartTls() throws Exception {
+        SSLContext serverTls = serverTlsContext();
+        SSLContext previous = SSLContext.getDefault();
+        SSLContext.setDefault(trustAllContext());
+        try {
+            int port = startTlsServer(serverTls, "235 authenticated");
+            configure(String.valueOf(port));
+            System.setProperty("ORDER_SMTP_FROM", "orders@food.com");
+
+            notifier.sendStatusChangedEmail("customer@mail.com", 9, "Approved", "Out For Delivery",
+                    "Rafidia, Nablus", null);
+
+            assertTrue(received.contains("STARTTLS"));
+            assertTrue(received.contains("AUTH LOGIN"));
+            assertTrue(received.contains("MAIL FROM:<orders@food.com>"));
+            assertTrue(received.contains("RCPT TO:<customer@mail.com>"));
+            assertTrue(received.contains("Content-Type: text/plain; charset=UTF-8"));
+            assertTrue(received.contains("QUIT"));
+        } finally {
+            SSLContext.setDefault(previous);
+        }
+    }
+
+    @Test
+    void rejectedLoginIsReported() throws Exception {
+        SSLContext serverTls = serverTlsContext();
+        SSLContext previous = SSLContext.getDefault();
+        SSLContext.setDefault(trustAllContext());
+        try {
+            int port = startTlsServer(serverTls, "535 authentication failed");
+            configure(String.valueOf(port));
+
+            IOException ex = assertThrows(IOException.class, () -> notifier.sendStatusChangedEmail(
+                    "customer@mail.com", 10, "Pending", "Approved", "Nablus", null));
+            assertTrue(ex.getMessage().contains("535"));
+        } finally {
+            SSLContext.setDefault(previous);
+        }
+    }
+
+    @Test
+    void failedTlsHandshakeIsReported() throws Exception {
+        int port = startServer("220 ready", "250 hello", "220 go ahead", "this is not TLS");
+        configure(String.valueOf(port));
+
+        assertThrows(IOException.class, () -> notifier.sendStatusChangedEmail(
+                "customer@mail.com", 11, "Pending", "Approved", "Nablus", null));
     }
 }

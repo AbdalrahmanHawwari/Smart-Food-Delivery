@@ -59,7 +59,7 @@ class OrdersGuiTest {
     }
 
     private static String status(int orderId) {
-        return (String) TestDatabase.queryValue("SELECT order_status FROM public.orders WHERE order_id=" + orderId);
+        return (String) TestDatabase.queryValue("SELECT order_status FROM public.orders1 WHERE order_id=" + orderId);
     }
 
     private static JButton button(OrderStatusPanel panel, String name) {
@@ -134,7 +134,7 @@ class OrdersGuiTest {
         Gui.click(button(cancelled, "primaryButton"));
         assertEquals("Approved", status(TestDatabase.CANCELLED_ORDER_ID));
 
-        TestDatabase.execute("UPDATE public.orders SET order_status='Cancelled', employee_id=NULL WHERE order_id=5");
+        TestDatabase.execute("UPDATE public.orders1 SET order_status='Cancelled', employee_id=NULL WHERE order_id=5");
         Gui.click(button(cancelled, "searchButton"));
         Gui.selectRow(cancelled, "table", 0);
         Gui.click(button(cancelled, "secondaryButton"));

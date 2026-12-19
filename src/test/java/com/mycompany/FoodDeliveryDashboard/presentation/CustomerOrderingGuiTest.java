@@ -142,8 +142,8 @@ class CustomerOrderingGuiTest {
         clickText(checkout.getContentPane(), "Place Order");
 
         assertTrue(Gui.shown("Your order was created successfully."), Gui.messages().toString());
-        assertEquals(6L, ((Number) TestDatabase.queryValue("SELECT COUNT(*) FROM public.orders")).longValue());
-        assertEquals("Pending", TestDatabase.queryValue("SELECT order_status FROM public.orders WHERE order_id=6"));
+        assertEquals(6L, ((Number) TestDatabase.queryValue("SELECT COUNT(*) FROM public.orders1")).longValue());
+        assertEquals("Pending", TestDatabase.queryValue("SELECT order_status FROM public.orders1 WHERE order_id=6"));
     }
 
     @Test

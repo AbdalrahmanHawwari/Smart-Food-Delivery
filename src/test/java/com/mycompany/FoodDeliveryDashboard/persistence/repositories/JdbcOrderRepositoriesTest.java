@@ -105,7 +105,7 @@ class JdbcOrderRepositoriesTest {
                 FEE, Collections.singletonList(new OrderItemSelection(999, 1))));
         assertThrows(OrderException.class, () -> creation.createPendingOrder(CUSTOMER_ID, OPEN_RESTAURANT_ID, "A",
                 FEE, Collections.singletonList(new OrderItemSelection(OTHER_RESTAURANT_MEAL_ID, 1))));
-        assertEquals(5L, ((Number) TestDatabase.queryValue("SELECT COUNT(*) FROM public.orders")).longValue(),
+        assertEquals(5L, ((Number) TestDatabase.queryValue("SELECT COUNT(*) FROM public.orders1")).longValue(),
                 "failed orders must be rolled back");
     }
 
@@ -174,9 +174,8 @@ class JdbcOrderRepositoriesTest {
 
     @Test
     void databaseErrorsAreWrapped() {
-        TestDatabase.execute("DROP VIEW public.orders1; DROP VIEW public.customer; DROP VIEW public.employee; "
-                + "ALTER TABLE public.order_items RENAME TO order_items_off; "
-                + "ALTER TABLE public.orders RENAME TO orders_off; ALTER TABLE public.meals RENAME TO meals_off");
+        TestDatabase.execute("ALTER TABLE public.order_items RENAME TO order_items_off; "
+                + "ALTER TABLE public.orders1 RENAME TO orders_off; ALTER TABLE public.meals RENAME TO meals_off");
         List<OrderItemSelection> one = Collections.singletonList(new OrderItemSelection(BURGER_MEAL_ID, 1));
 
         assertThrows(OrderException.class, () -> orders.search("Pending", null, null, null, null));

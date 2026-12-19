@@ -23,7 +23,7 @@ public class JdbcOrderRepository implements OrderRepository {
     public List<Order> search(String status, Integer orderId, Integer customerFilter,
                               Integer customerScope, Integer employeeScope) {
         StringBuilder sql = new StringBuilder("SELECT " + ORDER_COLUMNS
-                + " FROM public.\"orders\" WHERE LOWER(order_status) = LOWER(?) ");
+                + " FROM public.orders1 WHERE LOWER(order_status) = LOWER(?) ");
         if (customerScope != null) sql.append("AND customer_id = ? ");
         if (employeeScope != null) sql.append("AND employee_id = ? ");
         if (orderId != null) sql.append("AND order_id = ? ");
@@ -50,7 +50,7 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public Optional<Order> findById(int orderId) {
-        String sql = "SELECT " + ORDER_COLUMNS + " FROM public.\"orders\" WHERE order_id = ?";
+        String sql = "SELECT " + ORDER_COLUMNS + " FROM public.orders1 WHERE order_id = ?";
         try (Connection connection = DataBase.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, orderId);
@@ -67,14 +67,14 @@ public class JdbcOrderRepository implements OrderRepository {
     public boolean assignAvailableDriverAndUpdateStatus(int orderId,
                                                          String expectedStatus,
                                                          String newStatus) {
-        String lockOrderSql = "SELECT order_id FROM public.\"orders\" "
+        String lockOrderSql = "SELECT order_id FROM public.orders1 "
                 + "WHERE order_id = ? AND LOWER(order_status) = LOWER(?) FOR UPDATE";
-        String activeDriversSql = "SELECT employee_id FROM public.employee "
+        String activeDriversSql = "SELECT employee_id FROM public.employee1 "
                 + "WHERE LOWER(TRIM(job)) = 'driver' AND LOWER(TRIM(status)) = 'active' "
                 + "ORDER BY employee_id FOR UPDATE";
-        String busyOrderSql = "SELECT 1 FROM public.\"orders\" WHERE employee_id = ? "
+        String busyOrderSql = "SELECT 1 FROM public.orders1 WHERE employee_id = ? "
                 + "AND LOWER(TRIM(order_status)) NOT IN ('cancelled', 'completed') LIMIT 1";
-        String updateSql = "UPDATE public.\"orders\" SET employee_id = ?, order_status = ? "
+        String updateSql = "UPDATE public.orders1 SET employee_id = ?, order_status = ? "
                 + "WHERE order_id = ? AND LOWER(order_status) = LOWER(?)";
 
         try (Connection connection = DataBase.getConnection()) {
@@ -144,7 +144,7 @@ public class JdbcOrderRepository implements OrderRepository {
     @Override
     public boolean updateStatus(int orderId, String expectedStatus, String newStatus,
                                 Integer customerScope, Integer employeeScope) {
-        StringBuilder sql = new StringBuilder("UPDATE public.\"orders\" SET order_status = ? "
+        StringBuilder sql = new StringBuilder("UPDATE public.orders1 SET order_status = ? "
                 + "WHERE order_id = ? AND LOWER(order_status) = LOWER(?) ");
         if (customerScope != null) sql.append("AND customer_id = ? ");
         if (employeeScope != null) sql.append("AND employee_id = ? ");
@@ -164,7 +164,7 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public String findCustomerEmail(int orderId) {
-        String sql = "SELECT c.email FROM public.customer c JOIN public.\"orders\" o "
+        String sql = "SELECT c.email FROM public.customer1 c JOIN public.orders1 o "
                 + "ON o.customer_id = c.customer_id WHERE o.order_id = ?";
         try (Connection connection = DataBase.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -177,7 +177,7 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public boolean delete(int orderId) {
-        String sql = "DELETE FROM public.\"orders\" WHERE order_id = ?";
+        String sql = "DELETE FROM public.orders1 WHERE order_id = ?";
         try (Connection connection = DataBase.getConnection()) {
             boolean oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);

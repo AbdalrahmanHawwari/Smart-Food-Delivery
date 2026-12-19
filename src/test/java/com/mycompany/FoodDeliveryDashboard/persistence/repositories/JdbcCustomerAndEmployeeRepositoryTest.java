@@ -140,7 +140,7 @@ class JdbcCustomerAndEmployeeRepositoryTest {
 
     @Test
     void driverWithActiveOrdersCannotBeDeactivated() {
-        TestDatabase.execute("UPDATE public.orders SET order_status = 'Active' WHERE order_id = 2");
+        TestDatabase.execute("UPDATE public.orders1 SET order_status = 'Active' WHERE order_id = 2");
 
         assertThrows(RuntimeException.class, () -> employees.deactivate(BUSY_DRIVER_ID));
     }
@@ -165,8 +165,7 @@ class JdbcCustomerAndEmployeeRepositoryTest {
 
     @Test
     void databaseErrorsAreWrapped() {
-        TestDatabase.execute("DROP VIEW public.orders1; DROP VIEW public.customer; DROP VIEW public.employee; "
-                + "ALTER TABLE public.customer1 RENAME TO customer_off; "
+        TestDatabase.execute("ALTER TABLE public.customer1 RENAME TO customer_off; "
                 + "ALTER TABLE public.employee1 RENAME TO employee_off");
         Customer c = new Customer(1, "A", "B", "a@b.com", "1", "M", "h", "active");
         Employee e = new Employee(1, "A", "B", "a@b.com", "1", "M", "admin", LocalDate.now(), 1, "h", "active");

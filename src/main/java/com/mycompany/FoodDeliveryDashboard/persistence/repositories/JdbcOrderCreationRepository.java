@@ -35,15 +35,15 @@ public class JdbcOrderCreationRepository implements OrderCreationRepository {
 
         String restaurantSql = "SELECT restaurant_status, restaurant_mode "
                 + "FROM public.restaurants WHERE restaurants_id = ? FOR SHARE";
-        String customerSql = "SELECT status FROM public.customer WHERE customer_id = ? FOR SHARE";
-        String insertOrderSql = "INSERT INTO public.\"orders\" "
+        String customerSql = "SELECT status FROM public.customer1 WHERE customer_id = ? FOR SHARE";
+        String insertOrderSql = "INSERT INTO public.orders1 "
                 + "(order_status, location, order_date, employee_id, customer_id, delivery_fee, restaurants_id) "
                 + "VALUES ('Pending', ?, CURRENT_TIMESTAMP, NULL, ?, ?, ?) RETURNING order_id";
         String mealSql = "SELECT meals_name, price, restaurants_id FROM public.meals "
                 + "WHERE meals_id = ? FOR SHARE";
         String insertItemSql = "INSERT INTO public.order_items "
-                + "(order_id, meals_id, meals_name, quantity, unit_price, total_price) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+                + "(order_id, meals_id, meals_name, quantity, unit_price) "
+                + "VALUES (?, ?, ?, ?, ?)";
 
         try (Connection connection = DataBase.getConnection()) {
             boolean oldAutoCommit = connection.getAutoCommit();
@@ -122,7 +122,6 @@ public class JdbcOrderCreationRepository implements OrderCreationRepository {
                         itemStatement.setString(3, mealsName);
                         itemStatement.setInt(4, item.getQuantity());
                         itemStatement.setBigDecimal(5, unitPrice);
-                        itemStatement.setBigDecimal(6, lineTotal);
                         itemStatement.addBatch();
                     }
                     itemStatement.executeBatch();

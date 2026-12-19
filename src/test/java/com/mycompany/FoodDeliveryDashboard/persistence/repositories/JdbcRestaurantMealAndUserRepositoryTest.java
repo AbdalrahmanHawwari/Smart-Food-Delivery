@@ -155,9 +155,8 @@ class JdbcRestaurantMealAndUserRepositoryTest {
 
     @Test
     void databaseErrorsAreWrapped() {
-        TestDatabase.execute("DROP VIEW public.orders1; DROP VIEW public.customer; DROP VIEW public.employee; "
-                + "DROP TABLE public.order_items; DROP TABLE public.orders; DROP TABLE public.meals; "
-                + "DROP TABLE public.restaurants; DROP TABLE public.customer1; DROP TABLE public.employee1");
+        TestDatabase.execute("DROP TABLE public.order_items, public.orders1, public.meals, public.restaurants, "
+                + "public.customer1, public.employee1 CASCADE");
         Restaurants r = new Restaurants(1, "X", "Y", "Z", LocalTime.NOON, LocalTime.MIDNIGHT, "Active", "Open");
         Meal m = new Meal(1, "X", BigDecimal.ONE, "T", 1);
 

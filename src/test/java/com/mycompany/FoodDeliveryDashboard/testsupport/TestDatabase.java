@@ -165,17 +165,17 @@ public final class TestDatabase {
             st.execute("INSERT INTO public.meals (meals_name, price, \"type\", restaurants_id) VALUES "
                     + "('Burger', 25.00, 'Main', 1), ('Fries', 10.50, 'Side', 1), ('Orange Juice', 8.00, 'Drink', 1),"
                     + "('Mixed Grill', 60.00, 'Main', 2)");
-            st.execute("INSERT INTO public.orders (order_status, location, order_date, employee_id, customer_id, "
+            st.execute("INSERT INTO public.orders1 (order_status, location, order_date, employee_id, customer_id, "
                     + "delivery_fee, restaurants_id) VALUES "
                     + "('Pending', 'Rafidia, Nablus', TIMESTAMP '2026-12-01 12:00', NULL, 1, 12.00, 1),"
                     + "('Approved', 'Rafidia, Nablus', TIMESTAMP '2026-12-02 12:00', 2, 1, 12.00, 1),"
                     + "('Out For Delivery', 'Rafidia, Nablus', TIMESTAMP '2026-12-03 12:00', 2, 1, 14.00, 1),"
                     + "('Completed', 'Rafidia, Nablus', TIMESTAMP '2026-12-04 12:00', 2, 1, 16.00, 1),"
                     + "('Cancelled', 'Rafidia, Nablus', TIMESTAMP '2026-12-05 12:00', NULL, 1, 18.00, 1)");
-            st.execute("INSERT INTO public.order_items (order_id, meals_id, meals_name, quantity, unit_price, total_price) "
-                    + "VALUES (1, 1, 'Burger', 2, 25.00, 50.00), (1, 2, 'Fries', 1, 10.50, 10.50),"
-                    + "(2, 1, 'Burger', 1, 25.00, 25.00), (3, 3, 'Orange Juice', 3, 8.00, 24.00),"
-                    + "(4, 1, 'Burger', 1, 25.00, 25.00), (5, 2, 'Fries', 2, 10.50, 21.00)");
+            st.execute("INSERT INTO public.order_items (order_id, meals_id, meals_name, quantity, unit_price) "
+                    + "VALUES (1, 1, 'Burger', 2, 25.00), (1, 2, 'Fries', 1, 10.50),"
+                    + "(2, 1, 'Burger', 1, 25.00), (3, 3, 'Orange Juice', 3, 8.00),"
+                    + "(4, 1, 'Burger', 1, 25.00), (5, 2, 'Fries', 2, 10.50)");
         }
     }
 
