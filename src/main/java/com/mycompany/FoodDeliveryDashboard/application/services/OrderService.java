@@ -291,7 +291,8 @@ public class OrderService {
 
     private OrderDTO toDTO(Order order) {
         return new OrderDTO(order.getOrderId(), order.getOrderStatus(), order.getLocation(),
-                order.getOrderDate(), order.getEmployeeId(), order.getCustomerId(), order.getDeliveryFee());
+                order.getOrderDate(), order.getEmployeeId(), order.getCustomerId(),
+                order.getDeliveryFee(), order.getRestaurantsId());
     }
 
     private static class AccessScope {

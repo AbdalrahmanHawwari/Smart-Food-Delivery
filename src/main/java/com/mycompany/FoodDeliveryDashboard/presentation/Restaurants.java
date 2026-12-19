@@ -2,6 +2,7 @@ package com.mycompany.FoodDeliveryDashboard.presentation;
 
 import com.mycompany.FoodDeliveryDashboard.application.services.RestaurantsService;
 import com.mycompany.FoodDeliveryDashboard.application.services.MealService;
+import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
 import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcMealRepository;
 
 import java.awt.CardLayout;
@@ -28,6 +29,7 @@ public class Restaurants extends javax.swing.JFrame {
     private final JFrame mainFrame;
     private final RestaurantsService restaurantsService;
     private final boolean canManageRestaurants;
+    private final AuthenticatedUser authenticatedUser;
 
     private CardLayout card;
     private Restaurants_Search FSE;
@@ -44,6 +46,23 @@ public class Restaurants extends javax.swing.JFrame {
             JFrame parent,
             RestaurantsService restaurantsService,
             boolean canManageRestaurants) {
+        this(parent, restaurantsService, canManageRestaurants, null);
+    }
+
+    /** Preferred constructor: passes the authenticated customer to the ordering workflow. */
+    public Restaurants(
+            JFrame parent,
+            RestaurantsService restaurantsService,
+            AuthenticatedUser authenticatedUser) {
+        this(parent, restaurantsService,
+                authenticatedUser != null && authenticatedUser.isAdmin(), authenticatedUser);
+    }
+
+    private Restaurants(
+            JFrame parent,
+            RestaurantsService restaurantsService,
+            boolean canManageRestaurants,
+            AuthenticatedUser authenticatedUser) {
 
         if (restaurantsService == null) {
             throw new IllegalArgumentException(
@@ -54,6 +73,7 @@ public class Restaurants extends javax.swing.JFrame {
         this.mainFrame = parent;
         this.restaurantsService = restaurantsService;
         this.canManageRestaurants = canManageRestaurants;
+        this.authenticatedUser = authenticatedUser;
 
         initComponents();
         configureColors();
@@ -92,7 +112,9 @@ public class Restaurants extends javax.swing.JFrame {
                         openMealsWindow(
                                 parent,
                                 restaurantId,
-                                canManageRestaurants
+                                canManageRestaurants,
+                                authenticatedUser,
+                                restaurantsService
                         );
                     }
 
@@ -102,7 +124,8 @@ public class Restaurants extends javax.swing.JFrame {
                             int restaurantId) {
                         // This button always opens the customer read-only view,
                         // including when an administrator is previewing the menu.
-                        openMealsWindow(parent, restaurantId, false);
+                        openMealsWindow(parent, restaurantId, false,
+                                authenticatedUser, restaurantsService);
                     }
                 }
         );
@@ -132,7 +155,9 @@ public class Restaurants extends javax.swing.JFrame {
     private void openMealsWindow(
             JFrame parentFrame,
             int restaurantId,
-            boolean allowManagement) {
+            boolean allowManagement,
+            AuthenticatedUser user,
+            RestaurantsService service) {
 
         if (restaurantId <= 0) {
             JOptionPane.showMessageDialog(
@@ -153,7 +178,9 @@ public class Restaurants extends javax.swing.JFrame {
                     parentFrame,
                     mealService,
                     restaurantId,
-                    allowManagement
+                    allowManagement,
+                    user,
+                    service
             );
 
             if (parentFrame != null) {
@@ -177,6 +204,26 @@ public class Restaurants extends javax.swing.JFrame {
                     this,
                     "Could not open Meals screen:\n" + ex.getMessage(),
                     "Meals Loading Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    /** Lets an administrator preview the customer restaurants and menu pages. */
+    private void openCustomerView() {
+        try {
+            CustomerPortal portal = new CustomerPortal(
+                    this, authenticatedUser, restaurantsService,
+                    new MealService(new JdbcMealRepository()));
+            setVisible(false);
+            portal.setVisible(true);
+
+        } catch (RuntimeException ex) {
+            setVisible(true);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not open the customer view:\n" + ex.getMessage(),
+                    "Customer View",
                     JOptionPane.ERROR_MESSAGE
             );
         }
@@ -401,6 +448,16 @@ public class Restaurants extends javax.swing.JFrame {
                 .addContainerGap(14, Short.MAX_VALUE))
         );
 
+        if (canManageRestaurants) {
+            customerViewButton = new javax.swing.JButton("Customer View");
+            customerViewButton.setBackground(new Color(230, 162, 60));
+            customerViewButton.setForeground(Color.BLACK);
+            customerViewButton.setFocusPainted(false);
+            customerViewButton.setToolTipText("Open the restaurants and menu pages as customers see them");
+            customerViewButton.addActionListener(evt -> openCustomerView());
+            getContentPane().add(customerViewButton, new AbsoluteConstraints(738, 8, 128, 32));
+        }
+
         getContentPane().add(jPanel1, new AbsoluteConstraints(0, 0, -1, 620));
 
         TopPanel4.setOpaque(false);
@@ -427,6 +484,7 @@ public class Restaurants extends javax.swing.JFrame {
         pack();
     }
 
+    private javax.swing.JButton customerViewButton;
     private javax.swing.JPanel TopPanel4;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;

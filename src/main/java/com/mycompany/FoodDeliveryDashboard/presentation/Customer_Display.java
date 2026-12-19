@@ -368,7 +368,7 @@ public class Customer_Display extends JPanel {
                 )
                 .addGroup(
                         jPanel2Layout.createSequentialGroup()
-                                .addGap(255, 255, 255)
+                                .addGap(254, 254, 254)
                                 .addComponent(
                                         jLabel2,
                                         javax.swing.GroupLayout.PREFERRED_SIZE,
@@ -376,13 +376,19 @@ public class Customer_Display extends JPanel {
                                         javax.swing.GroupLayout.PREFERRED_SIZE
                                 )
                                 .addContainerGap(
-                                        267,
+                                        javax.swing.GroupLayout.DEFAULT_SIZE,
                                         Short.MAX_VALUE
                                 )
                 )
-                .addComponent(
-                        jScrollPane2,
-                        javax.swing.GroupLayout.Alignment.TRAILING
+                .addGroup(
+                        jPanel2Layout.createSequentialGroup()
+                                .addComponent(
+                                        jScrollPane2,
+                                        javax.swing.GroupLayout.PREFERRED_SIZE,
+                                        658,
+                                        javax.swing.GroupLayout.PREFERRED_SIZE
+                                )
+                                .addGap(0, 0, Short.MAX_VALUE)
                 )
         );
 
@@ -392,20 +398,23 @@ public class Customer_Display extends JPanel {
                 )
                 .addGroup(
                         jPanel2Layout.createSequentialGroup()
-                                .addGap(18, 18, 18)
+                                .addGap(6, 6, 6)
                                 .addComponent(
                                         jLabel2,
                                         javax.swing.GroupLayout.PREFERRED_SIZE,
                                         50,
                                         javax.swing.GroupLayout.PREFERRED_SIZE
                                 )
-                                .addGap(64, 64, 64)
+                                .addPreferredGap(
+                                        javax.swing.LayoutStyle.ComponentPlacement.RELATED
+                                )
                                 .addComponent(
                                         jScrollPane2,
                                         javax.swing.GroupLayout.DEFAULT_SIZE,
-                                        478,
+                                        542,
                                         Short.MAX_VALUE
                                 )
+                                .addContainerGap()
                 )
         );
 

@@ -20,59 +20,27 @@ import javax.swing.Timer;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Represents the "Restaurants Display" panel in the Food Delivery Dashboard application.
- * Manages displaying restaurants in a table, real-time data refreshing via Swing Timer,
- * custom row rendering based on status/mode, and navigation handling for menus and customer views.
- * 
- * @author Abdalrahman Hawwari
- */
 public class Restaurants_Display extends JPanel {
 
-    /** Logger instance for tracking application events and errors within this panel. */
     private static final Logger LOGGER =
             Logger.getLogger(Restaurants_Display.class.getName());
 
-    /** Formatter for displaying restaurant opening and closing times (HH:mm). */
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
 
-    /** Service responsible for business logic regarding restaurants. */
     private final RestaurantsService restaurantsService;
-    
-    /** Flag indicating whether the current user has management privileges. */
     private final boolean canManageRestaurants;
-    
-    /** Reference to the parent frame container. */
     private final JFrame parentFrame;
 
-    /** Table model managing the restaurant rows and columns. */
     private DefaultTableModel tableModel;
-    
-    /** Timer for periodically auto-refreshing restaurant data from the database. */
     private Timer refreshTimer;
-    
-    /** Handler interface for managing navigation actions (opening menus or customer views). */
     private RestaurantNavigationHandler navigationHandler;
 
-    /**
-     * Interface defining navigation actions for restaurants.
-     */
     public interface RestaurantNavigationHandler {
         void openMenu(JFrame parent, int restaurantId);
         void viewRestaurantForCustomers(JFrame parent, int restaurantId);
     }
 
-    /**
-     * Constructs a new Restaurants_Display panel.
-     * Validates dependencies, initializes UI components, configures tables and appearance,
-     * and starts the auto-refresh timer.
-     *
-     * @param parent               The parent JFrame.
-     * @param restaurantsService   The restaurants service instance.
-     * @param canManageRestaurants Boolean flag for administrative permissions.
-     * @throws IllegalArgumentException if restaurantsService is null.
-     */
     public Restaurants_Display(
             JFrame parent,
             RestaurantsService restaurantsService,
@@ -95,27 +63,17 @@ public class Restaurants_Display extends JPanel {
 
         refreshRestaurantData();
 
-        // Initialize and start a timer to refresh data every 5 seconds silently
         refreshTimer = new Timer(5000, e -> refreshRestaurantData(false));
         refreshTimer.start();
     }
 
-    /**
-     * Sets the navigation handler for handling menu and customer view transitions.
-     *
-     * @param handler The RestaurantNavigationHandler implementation.
-     */
     public void setNavigationHandler(RestaurantNavigationHandler handler) {
         this.navigationHandler = handler;
     }
 
-    /**
-     * Configures visual styles, colors, and fonts for buttons and title labels,
-     * and disables management buttons if the user lacks sufficient privileges.
-     */
     private void configureAppearance() {
 
-        jLabel1.setBackground(new Color(255, 204, 153));
+        jLabel1.setBackground(new Color(153, 153, 153));
         jLabel1.setForeground(Color.BLACK);
 
         JButton[] buttons = {jButton2, jButton3};
@@ -126,7 +84,7 @@ public class Restaurants_Display extends JPanel {
             button.setFocusPainted(false);
         }
 
-        // If the user cannot manage restaurants, disable the customer view/management action button.
+        // This action belongs to the management side of the module.
         if (!canManageRestaurants) {
             jButton3.setEnabled(false);
             jButton3.setText("");
@@ -136,17 +94,11 @@ public class Restaurants_Display extends JPanel {
         }
     }
 
-    /**
-     * Binds action listeners to action buttons.
-     */
     private void configureActions() {
         jButton2.addActionListener(e -> openMenu());
         jButton3.addActionListener(e -> viewRestaurantForCustomers());
     }
 
-    /**
-     * Configures the table model, column properties, row heights, and custom cell renderers.
-     */
     private void configureTable() {
 
         tableModel = new DefaultTableModel(
@@ -159,12 +111,14 @@ public class Restaurants_Display extends JPanel {
                     "Opening Time",
                     "Closing Time",
                     "Status",
-                    "Mode"
+                    "Mode",
+                    "Latitude",
+                    "Longitude"
                 }
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Make all table cells non-editable
+                return false;
             }
         };
 
@@ -175,14 +129,13 @@ public class Restaurants_Display extends JPanel {
         jTable1.getTableHeader().setReorderingAllowed(false);
         jTable1.setFillsViewportHeight(true);
 
-        int[] widths = {85, 145, 115, 90, 95, 95, 85, 85};
+        int[] widths = {85, 145, 150, 95, 95, 95, 85, 85, 105, 105};
 
         for (int i = 0; i < widths.length; i++) {
             jTable1.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
             jTable1.getColumnModel().getColumn(i).setResizable(false);
         }
 
-        // Apply custom cell renderer for dynamic row/cell coloring based on status and mode
         jTable1.setDefaultRenderer(Object.class, new RestaurantTableRenderer());
 
         jScrollPane2.setHorizontalScrollBarPolicy(
@@ -195,24 +148,15 @@ public class Restaurants_Display extends JPanel {
         jScrollPane2.getViewport().setOpaque(false);
     }
 
-    /**
-     * Refreshes restaurant data and displays error dialogs if retrieval fails.
-     */
     public void refreshRestaurantData() {
         refreshRestaurantData(true);
     }
 
-    /**
-     * Fetches the latest restaurant data from the service layer and populates the table.
-     *
-     * @param showError Flag indicating whether to display error message dialogs upon failure.
-     */
     private void refreshRestaurantData(boolean showError) {
 
         tableModel.setRowCount(0);
 
         try {
-            // Admins get all restaurants, regular users get available ones
             List<RestaurantsDTO> restaurants = canManageRestaurants
                     ? restaurantsService.getAllRestaurants()
                     : restaurantsService.getAvailableRestaurants();
@@ -226,7 +170,9 @@ public class Restaurants_Display extends JPanel {
                     restaurant.getOpeningTime().format(TIME_FORMAT),
                     restaurant.getClosingTime().format(TIME_FORMAT),
                     restaurant.getRestaurantStatus(),
-                    restaurant.getRestaurantMode()
+                    restaurant.getRestaurantMode(),
+                    coordinateText(restaurant.getLatitude()),
+                    coordinateText(restaurant.getLongitude())
                 });
             }
 
@@ -246,11 +192,10 @@ public class Restaurants_Display extends JPanel {
         jTable1.repaint();
     }
 
-    /**
-     * Retrieves the restaurant ID corresponding to the currently selected table row.
-     *
-     * @return The restaurant ID integer, or null if no row is selected.
-     */
+    private String coordinateText(Double value) {
+        return value == null ? "Not set" : String.format(java.util.Locale.US, "%.7f", value);
+    }
+
     private Integer getSelectedRestaurantId() {
 
         int selectedRow = jTable1.getSelectedRow();
@@ -269,9 +214,6 @@ public class Restaurants_Display extends JPanel {
         return (Integer) tableModel.getValueAt(modelRow, 0);
     }
 
-    /**
-     * Opens the menu screen for the selected restaurant.
-     */
     private void openMenu() {
 
         Integer restaurantId = getSelectedRestaurantId();
@@ -292,9 +234,6 @@ public class Restaurants_Display extends JPanel {
         navigationHandler.openMenu(parentFrame, restaurantId);
     }
 
-    /**
-     * Opens the customer view screen for the selected restaurant.
-     */
     private void viewRestaurantForCustomers() {
 
         Integer restaurantId = getSelectedRestaurantId();
@@ -315,18 +254,12 @@ public class Restaurants_Display extends JPanel {
         navigationHandler.viewRestaurantForCustomers(parentFrame, restaurantId);
     }
 
-    /**
-     * Returns the underlying JTable instance.
-     *
-     * @return JTable displaying restaurants.
-     */
     public JTable getRestaurantTable() {
         return jTable1;
     }
 
     @Override
     public void removeNotify() {
-        // Stop the background refresh timer when the panel is removed/hidden
         if (refreshTimer != null) {
             refreshTimer.stop();
         }
@@ -336,16 +269,11 @@ public class Restaurants_Display extends JPanel {
     @Override
     public void addNotify() {
         super.addNotify();
-        // Restart the timer when the panel becomes visible again
         if (refreshTimer != null && !refreshTimer.isRunning()) {
             refreshTimer.start();
         }
     }
 
-    /**
-     * Custom cell renderer for the restaurant table to dynamically color rows
-     * based on operational status and mode (inactive, closed, active).
-     */
     private static class RestaurantTableRenderer
             extends DefaultTableCellRenderer {
 
@@ -369,11 +297,11 @@ public class Restaurants_Display extends JPanel {
             if (isSelected) {
                 component.setBackground(new Color(180, 180, 255));
             } else if ("inactive".equalsIgnoreCase(status)) {
-                component.setBackground(new Color(255, 200, 200)); // Light red for inactive
+                component.setBackground(new Color(255, 200, 200));
             } else if ("closed".equalsIgnoreCase(mode)) {
-                component.setBackground(new Color(255, 244, 204)); // Light yellow for closed
+                component.setBackground(new Color(255, 244, 204));
             } else {
-                component.setBackground(new Color(200, 255, 200)); // Light green for active/open
+                component.setBackground(new Color(200, 255, 200));
             }
 
             return component;
@@ -393,7 +321,7 @@ public class Restaurants_Display extends JPanel {
         setOpaque(false);
         jPanel1.setOpaque(false);
 
-        jLabel1.setBackground(new Color(255, 204, 153));
+        jLabel1.setBackground(new Color(153, 153, 153));
         jLabel1.setFont(new Font("Segoe UI", Font.PLAIN, 24));
         jLabel1.setForeground(Color.BLACK);
         jLabel1.setHorizontalAlignment(SwingConstants.CENTER);
@@ -418,7 +346,7 @@ public class Restaurants_Display extends JPanel {
                 new Object[][]{},
                 new String[]{
                     "Restaurant ID", "Restaurant Name", "Location", "City",
-                    "Opening Time", "Closing Time", "Status", "Mode"
+                    "Opening Time", "Closing Time", "Status", "Mode", "Latitude", "Longitude"
                 }
         ));
         jTable1.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -474,12 +402,10 @@ public class Restaurants_Display extends JPanel {
         );
     }
 
-    // Variables declaration - DO NOT MODIFY //
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable1;
-    // End of variables declaration //
 }

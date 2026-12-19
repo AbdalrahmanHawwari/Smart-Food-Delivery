@@ -1,6 +1,7 @@
 package com.mycompany.FoodDeliveryDashboard.persistence.repositories;
 
 import com.mycompany.FoodDeliveryDashboard.domain.entities.Customer;
+import com.mycompany.FoodDeliveryDashboard.domain.interfaces.CustomerRepository;
 import com.mycompany.FoodDeliveryDashboard.persistence.database.DataBase;
 
 import java.sql.*;
@@ -64,12 +65,12 @@ public class JdbcCustomerRepository implements CustomerRepository {
 
         if (customer.getPasswordHash() == null) {
             sql = "UPDATE public.customer1 SET "
-                    + "first_name=?, last_name=?, email=?, phonenum=? "
+                    + "first_name=?, last_name=?, email=?, phonenum=?, gender=? "
                     + "WHERE customer_id=?";
         } else {
             sql = "UPDATE public.customer1 SET "
                     + "first_name=?, last_name=?, email=?, "
-                    + "phonenum=?, password=? "
+                    + "phonenum=?, gender=?, password=? "
                     + "WHERE customer_id=?";
         }
 
@@ -80,12 +81,13 @@ public class JdbcCustomerRepository implements CustomerRepository {
             ps.setString(2, customer.getLastName());
             ps.setString(3, customer.getEmail());
             ps.setString(4, customer.getPhone());
+            ps.setString(5, customer.getGender());
 
             if (customer.getPasswordHash() == null) {
-                ps.setInt(5, customer.getCustomerId());
-            } else {
-                ps.setString(5, customer.getPasswordHash());
                 ps.setInt(6, customer.getCustomerId());
+            } else {
+                ps.setString(6, customer.getPasswordHash());
+                ps.setInt(7, customer.getCustomerId());
             }
 
             if (ps.executeUpdate() == 0) {
@@ -160,7 +162,7 @@ public class JdbcCustomerRepository implements CustomerRepository {
                         + "SELECT 1 FROM public.orders1 "
                         + "WHERE customer_id=? "
                         + "AND COALESCE(LOWER(order_status), '') "
-                        + "NOT IN ('canceled', 'complete')"
+                        + "NOT IN ('cancelled', 'canceled', 'completed', 'complete')"
                         + ")";
 
                 try (PreparedStatement ps = con.prepareStatement(checkSql)) {

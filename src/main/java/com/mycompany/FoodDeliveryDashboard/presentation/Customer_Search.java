@@ -46,35 +46,16 @@ public class Customer_Search extends JPanel {
     private final CustomerService customerService;
 
     // UI panel container for form components.
-    private JPanel jPanel6;
 
     // Text fields for capturing search query criteria (ID, First Name, Last Name, Email).
-    private JTextField jTextField25;
-    private JTextField jTextField26;
-    private JTextField jTextField27;
-    private JTextField jTextField28;
 
     // Action buttons for performing searches and administrative state changes.
-    private JButton jButton9;
-    private JButton jButton3;
-    private JButton jButton2;
-    private JButton jButton1;
 
     // Status checkboxes used to filter customer records by active or inactive states.
-    private JCheckBox jCheckBox1;
-    private JCheckBox jCheckBox2;
 
     // UI labels defining field titles and layout headers.
-    private JLabel jLabel1;
-    private JLabel jLabel2;
-    private JLabel jLabel3;
-    private JLabel jLabel4;
-    private JLabel jLabel5;
-    private JLabel jLabel14;
 
     // Scroll pane and table components for presenting search results.
-    private JScrollPane jScrollPane2;
-    private JTable jTable1;
 
     // Table model managing rows, columns, and data states for customer search results.
     private DefaultTableModel tableModel;
@@ -98,456 +79,297 @@ public class Customer_Search extends JPanel {
 
         // Initialize user interface components, table properties, input filters, and event actions.
         initComponents();
+        installTableModel();
+        styleSearchLabels();
         configureTable();
         configureFilters();
-        configureActions();
     }
 
-    /**
-     * Initializes, configures, and positions all UI components (text fields, checkboxes, buttons, labels, and table)
-     * within the panel using GroupLayout.
-     */
-    private void initComponents() {
+    /** Builds the visual layout of this panel. */
+        private void initComponents() {
 
-        jPanel6 = new JPanel();
-
-        jTextField25 = new JTextField();
-        jTextField26 = new JTextField();
-        jTextField27 = new JTextField();
-        jTextField28 = new JTextField();
-
-        jButton9 = new JButton("Search");
-        jButton3 = new JButton("Reactivate");
-        jButton2 = new JButton("Deactivate");
-        jButton1 = new JButton("Delete");
-
-        jCheckBox1 = new JCheckBox("Active");
-        jCheckBox2 = new JCheckBox("InActive");
-
-        jLabel1 = new JLabel("Email");
-        jLabel2 = new JLabel("Frst Name");
-        jLabel3 = new JLabel("Last Name");
-        jLabel4 = new JLabel("Customer ID");
-        jLabel5 = new JLabel("Search By");
-        jLabel14 = new JLabel("Status");
-
-        tableModel = new DefaultTableModel(
-        new Object[][]{},
-        new String[]{
-            "Customer ID",
-            "First Name",
-            "Last Name",
-            "Email",
-            "Phone",
-            "Gender",
-            "Status"
-        }
-) {
-    @Override
-    public boolean isCellEditable(int row, int column) {
-        return false;
-    }
-};
-
-        jTable1 = new JTable(tableModel);
-        jScrollPane2 = new JScrollPane(jTable1);
+        jPanel6 = new javax.swing.JPanel();
+        jTextField25 = new javax.swing.JTextField();
+        jTextField26 = new javax.swing.JTextField();
+        jTextField27 = new javax.swing.JTextField();
+        jButton9 = new javax.swing.JButton();
+        jTextField28 = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jLabel14 = new javax.swing.JLabel();
+        jCheckBox1 = new javax.swing.JCheckBox();
+        jCheckBox2 = new javax.swing.JCheckBox();
+        jButton3 = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
+        jButton1 = new javax.swing.JButton();
 
         setOpaque(false);
+
         jPanel6.setOpaque(false);
 
-        configureLabels();
-        configureTextFields();
-        configureButtons();
+        jTextField25.setBackground(new java.awt.Color(53, 18, 15));
+        jTextField25.setForeground(new java.awt.Color(255, 255, 255));
+        jTextField25.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
-        // Configure checkbox background colors and opacity styles.
-        jCheckBox1.setBackground(new Color(53, 18, 15));
-        jCheckBox2.setBackground(new Color(53, 18, 15));
+        jTextField26.setBackground(new java.awt.Color(53, 18, 15));
+        jTextField26.setForeground(new java.awt.Color(255, 255, 255));
+        jTextField26.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        jTextField26.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField26ActionPerformed(evt);
+            }
+        });
 
-        jCheckBox1.setOpaque(true);
-        jCheckBox2.setOpaque(true);
+        jTextField27.setBackground(new java.awt.Color(53, 18, 15));
+        jTextField27.setForeground(new java.awt.Color(255, 255, 255));
+        jTextField27.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
-        // Configure the main "Search By" header label appearance.
-        jLabel5.setBackground(new Color(255, 204, 153));
-        jLabel5.setFont(new Font("Segoe UI", Font.PLAIN, 24));
-        jLabel5.setForeground(Color.BLACK);
-        jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
-        jLabel5.setBorder(
-                BorderFactory.createMatteBorder(
-                        2, 2, 2, 2, Color.BLACK
-                )
-        );
+        jButton9.setBackground(new java.awt.Color(230, 162, 60));
+        jButton9.setFont(new java.awt.Font("Segoe UI", 0, 18));
+        jButton9.setForeground(new java.awt.Color(0, 0, 0));
+        jButton9.setText("Search");
+        jButton9.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton9ActionPerformed(evt);
+            }
+        });
+
+        jTextField28.setBackground(new java.awt.Color(53, 18, 15));
+        jTextField28.setForeground(new java.awt.Color(255, 255, 255));
+        jTextField28.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        jTextField28.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextField28ActionPerformed(evt);
+            }
+        });
+
+        jLabel5.setBackground(new java.awt.Color(255, 204, 153));
+        jLabel5.setFont(new java.awt.Font("Segoe UI", 0, 24));
+        jLabel5.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel5.setText("Search By");
+        jLabel5.setBorder(javax.swing.BorderFactory.createMatteBorder(2, 2, 2, 2, new java.awt.Color(0, 0, 0)));
         jLabel5.setOpaque(true);
 
-        // Configure the status label appearance.
-        jLabel14.setBackground(new Color(255, 204, 0));
-        jLabel14.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        jLabel14.setForeground(Color.BLACK);
-        jLabel14.setHorizontalAlignment(SwingConstants.CENTER);
-        jLabel14.setBorder(
-                BorderFactory.createMatteBorder(
-                        2, 2, 2, 2, Color.BLACK
-                )
-        );
-        jLabel14.setOpaque(true);
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Email");
 
-        // Configure table interaction settings.
-        jTable1.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        jTable1.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        jLabel2.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel2.setText("First Name");
+
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        jLabel3.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel3.setText("Last Name");
+
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        jLabel4.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel4.setText("Customer ID");
 
         jScrollPane2.setOpaque(false);
 
-        GroupLayout panelLayout = new GroupLayout(jPanel6);
-        jPanel6.setLayout(panelLayout);
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Customer ID", "FirstName ", "LastName ", "Email", "Password", "Phone", "Gender", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
 
-        // =====================================================
-        // ORIGINAL HORIZONTAL GROUP LAYOUT
-        // =====================================================
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jTable1.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        jScrollPane2.setViewportView(jTable1);
+        if (jTable1.getColumnModel().getColumnCount() > 0) {
+            jTable1.getColumnModel().getColumn(0).setResizable(false);
+            jTable1.getColumnModel().getColumn(1).setResizable(false);
+            jTable1.getColumnModel().getColumn(2).setResizable(false);
+            jTable1.getColumnModel().getColumn(3).setResizable(false);
+            jTable1.getColumnModel().getColumn(4).setResizable(false);
+            jTable1.getColumnModel().getColumn(5).setResizable(false);
+            jTable1.getColumnModel().getColumn(6).setResizable(false);
+            jTable1.getColumnModel().getColumn(7).setResizable(false);
+        }
 
-        panelLayout.setHorizontalGroup(
-            panelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(panelLayout.createSequentialGroup()
+        jLabel14.setBackground(new java.awt.Color(255, 204, 0));
+        jLabel14.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        jLabel14.setForeground(new java.awt.Color(0, 0, 0));
+        jLabel14.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel14.setText("Status");
+        jLabel14.setBorder(javax.swing.BorderFactory.createMatteBorder(2, 2, 2, 2, new java.awt.Color(0, 0, 0)));
+        jLabel14.setOpaque(true);
+
+        jCheckBox1.setBackground(new java.awt.Color(53, 18, 15));
+        jCheckBox1.setText("Active");
+        jCheckBox1.setOpaque(true);
+        jCheckBox1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jCheckBox1ActionPerformed(evt);
+            }
+        });
+
+        jCheckBox2.setBackground(new java.awt.Color(53, 18, 15));
+        jCheckBox2.setText("InActive");
+        jCheckBox2.setOpaque(true);
+        jCheckBox2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jCheckBox2ActionPerformed(evt);
+            }
+        });
+
+        jButton3.setBackground(new java.awt.Color(230, 162, 60));
+        jButton3.setFont(new java.awt.Font("Segoe UI", 0, 18));
+        jButton3.setForeground(new java.awt.Color(0, 0, 0));
+        jButton3.setText("Reactivate");
+        jButton3.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+
+        jButton2.setBackground(new java.awt.Color(230, 162, 60));
+        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 18));
+        jButton2.setForeground(new java.awt.Color(0, 0, 0));
+        jButton2.setText("Deactivate");
+        jButton2.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+
+        jButton1.setBackground(new java.awt.Color(230, 162, 60));
+        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 18));
+        jButton1.setForeground(new java.awt.Color(0, 0, 0));
+        jButton1.setText("Delete");
+        jButton1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(panelLayout.createParallelGroup(
-                        GroupLayout.Alignment.LEADING)
-                    .addGroup(panelLayout.createSequentialGroup()
-                        .addGroup(panelLayout.createParallelGroup(
-                                GroupLayout.Alignment.LEADING, false)
-                            .addComponent(
-                                    jLabel4,
-                                    GroupLayout.DEFAULT_SIZE,
-                                    150,
-                                    Short.MAX_VALUE
-                            )
-                            .addComponent(
-                                    jTextField25,
-                                    GroupLayout.DEFAULT_SIZE,
-                                    150,
-                                    Short.MAX_VALUE
-                            ))
-                        .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(panelLayout.createParallelGroup(
-                                GroupLayout.Alignment.LEADING)
-                            .addGroup(panelLayout.createSequentialGroup()
-                                .addComponent(
-                                        jTextField26,
-                                        GroupLayout.PREFERRED_SIZE,
-                                        150,
-                                        GroupLayout.PREFERRED_SIZE
-                                )
-                                .addGap(24, 24, 24)
-                                .addComponent(
-                                        jTextField27,
-                                        GroupLayout.PREFERRED_SIZE,
-                                        150,
-                                        GroupLayout.PREFERRED_SIZE
-                                )
-                                .addPreferredGap(
-                                        LayoutStyle.ComponentPlacement.UNRELATED
-                                )
-                                .addComponent(jTextField28))
-                            .addGroup(panelLayout.createSequentialGroup()
-                                .addComponent(
-                                        jLabel1,
-                                        GroupLayout.PREFERRED_SIZE,
-                                        150,
-                                        GroupLayout.PREFERRED_SIZE
-                                )
-                                .addGap(24, 24, 24)
-                                .addComponent(
-                                        jLabel2,
-                                        GroupLayout.PREFERRED_SIZE,
-                                        150,
-                                        GroupLayout.PREFERRED_SIZE
-                                )
-                                .addPreferredGap(
-                                        LayoutStyle.ComponentPlacement.UNRELATED
-                                )
-                                .addComponent(
-                                        jLabel3,
-                                        GroupLayout.DEFAULT_SIZE,
-                                        GroupLayout.DEFAULT_SIZE,
-                                        Short.MAX_VALUE
-                                ))))
-                    .addGroup(panelLayout.createSequentialGroup()
-                        .addComponent(
-                                jLabel14,
-                                GroupLayout.PREFERRED_SIZE,
-                                63,
-                                GroupLayout.PREFERRED_SIZE
-                        )
-                        .addGap(18, 18, 18)
-                        .addComponent(
-                                jCheckBox1,
-                                GroupLayout.DEFAULT_SIZE,
-                                65,
-                                Short.MAX_VALUE
-                        )
-                        .addGap(18, 18, 18)
-                        .addComponent(
-                                jCheckBox2,
-                                GroupLayout.DEFAULT_SIZE,
-                                GroupLayout.DEFAULT_SIZE,
-                                Short.MAX_VALUE
-                        )
-                        .addGap(311, 311, 311)
-                        .addComponent(
-                                jButton9,
-                                GroupLayout.PREFERRED_SIZE,
-                                108,
-                                GroupLayout.PREFERRED_SIZE
-                        ))
-                    .addComponent(
-                            jScrollPane2,
-                            GroupLayout.Alignment.TRAILING
-                    )
-                    .addGroup(
-                            GroupLayout.Alignment.TRAILING,
-                            panelLayout.createSequentialGroup()
-                        .addComponent(
-                                jButton3,
-                                GroupLayout.PREFERRED_SIZE,
-                                154,
-                                GroupLayout.PREFERRED_SIZE
-                        )
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel6Layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jCheckBox1, javax.swing.GroupLayout.DEFAULT_SIZE, 81, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jCheckBox2, javax.swing.GroupLayout.DEFAULT_SIZE, 86, Short.MAX_VALUE)
+                        .addGap(280, 280, 280)
+                        .addComponent(jButton9, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())
+                    .addGroup(jPanel6Layout.createSequentialGroup()
+                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)
+                            .addComponent(jTextField25, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED, 24, Short.MAX_VALUE)
+                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
+                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(12, 12, 12)
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(12, 12, 12)
+                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
+                                .addComponent(jTextField26, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(jTextField27, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(12, 12, 12)
+                                .addComponent(jTextField28, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addContainerGap())
+                    .addGroup(jPanel6Layout.createSequentialGroup()
+                        .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(94, 94, 94)
-                        .addComponent(
-                                jButton1,
-                                GroupLayout.PREFERRED_SIZE,
-                                150,
-                                GroupLayout.PREFERRED_SIZE
-                        )
-                        .addPreferredGap(
-                                LayoutStyle.ComponentPlacement.RELATED,
-                                GroupLayout.DEFAULT_SIZE,
-                                Short.MAX_VALUE
-                        )
-                        .addComponent(
-                                jButton2,
-                                GroupLayout.PREFERRED_SIZE,
-                                150,
-                                GroupLayout.PREFERRED_SIZE
-                        )))
-                .addContainerGap())
-            .addGroup(panelLayout.createSequentialGroup()
+                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(6, 6, 6))))
+            .addGroup(jPanel6Layout.createSequentialGroup()
                 .addGap(268, 268, 268)
-                .addComponent(
-                        jLabel5,
-                        GroupLayout.PREFERRED_SIZE,
-                        123,
-                        GroupLayout.PREFERRED_SIZE
-                )
-                .addContainerGap(
-                        GroupLayout.DEFAULT_SIZE,
-                        Short.MAX_VALUE
-                ))
-        );
-
-        // ORIGINAL VERTICAL GROUP LAYOUT
-
-        panelLayout.setVerticalGroup(
-            panelLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addGroup(panelLayout.createSequentialGroup()
+                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(jPanel6Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(
-                        jLabel5,
-                        GroupLayout.PREFERRED_SIZE,
-                        44,
-                        GroupLayout.PREFERRED_SIZE
-                )
+                .addComponent(jScrollPane2)
+                .addContainerGap())
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(4, 4, 4)
-                .addGroup(panelLayout.createParallelGroup(
-                        GroupLayout.Alignment.BASELINE)
-                    .addComponent(
-                            jLabel4,
-                            GroupLayout.PREFERRED_SIZE,
-                            30,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jLabel1,
-                            GroupLayout.PREFERRED_SIZE,
-                            30,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jLabel2,
-                            GroupLayout.PREFERRED_SIZE,
-                            30,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jLabel3,
-                            GroupLayout.PREFERRED_SIZE,
-                            30,
-                            GroupLayout.PREFERRED_SIZE
-                    ))
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(panelLayout.createParallelGroup(
-                        GroupLayout.Alignment.BASELINE)
-                    .addComponent(
-                            jTextField25,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jTextField27,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jTextField26,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jTextField28,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    ))
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(panelLayout.createParallelGroup(
-                        GroupLayout.Alignment.BASELINE)
-                    .addComponent(
-                            jButton9,
-                            GroupLayout.PREFERRED_SIZE,
-                            42,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jLabel14,
-                            GroupLayout.PREFERRED_SIZE,
-                            30,
-                            GroupLayout.PREFERRED_SIZE
-                    )
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jTextField25, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField27, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField26, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField28, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton9, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jCheckBox1)
                     .addComponent(jCheckBox2))
-                .addGap(18, 18, 18)
-                .addComponent(
-                            jScrollPane2,
-        GroupLayout.PREFERRED_SIZE,
-        280,
-        GroupLayout.PREFERRED_SIZE
-                )
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(panelLayout.createParallelGroup(
-                        GroupLayout.Alignment.BASELINE)
-                    .addComponent(
-                            jButton2,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jButton3,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    )
-                    .addComponent(
-                            jButton1,
-                            GroupLayout.PREFERRED_SIZE,
-                            40,
-                            GroupLayout.PREFERRED_SIZE
-                    ))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 371, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
 
-        GroupLayout mainLayout = new GroupLayout(this);
-        setLayout(mainLayout);
-
-        mainLayout.setHorizontalGroup(
-            mainLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addComponent(
-                    jPanel6,
-                    GroupLayout.DEFAULT_SIZE,
-                    GroupLayout.DEFAULT_SIZE,
-                    Short.MAX_VALUE
-            )
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel6, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
-
-        mainLayout.setVerticalGroup(
-            mainLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-            .addComponent(
-                    jPanel6,
-                    GroupLayout.Alignment.TRAILING,
-                    GroupLayout.PREFERRED_SIZE,
-                    GroupLayout.DEFAULT_SIZE,
-                    GroupLayout.PREFERRED_SIZE
-            )
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
     }
 
-    /**
-     * Applies uniform visual styling, borders, and dimensions to all search filter labels.
-     */
-    private void configureLabels() {
 
-        JLabel[] labels = {
-            jLabel1, jLabel2, jLabel3, jLabel4
-        };
 
-        for (JLabel label : labels) {
-
-            label.setFont(new Font("Segoe UI", Font.BOLD, 14));
-            label.setBackground(new Color(255, 204, 0));
-            label.setForeground(Color.BLACK);
-            label.setOpaque(true);
-            label.setHorizontalAlignment(SwingConstants.CENTER);
-            label.setBorder(
-                    BorderFactory.createLineBorder(Color.BLACK, 2)
-            );
-            label.setPreferredSize(new Dimension(80, 30));
-        }
-    }
-
-    /**
-     * Applies custom background colors, text colors, and alignment to input search text fields.
-     */
-    private void configureTextFields() {
-
-        JTextField[] fields = {
-            jTextField25,
-            jTextField26,
-            jTextField27,
-            jTextField28
-        };
-
-        for (JTextField field : fields) {
-
-            field.setBackground(new Color(53, 18, 15));
-            field.setForeground(Color.WHITE);
-            field.setHorizontalAlignment(JTextField.CENTER);
-        }
-    }
-
-    /**
-     * Configures custom color themes, fonts, and borders for all control buttons.
-     */
-    private void configureButtons() {
-
-        JButton[] buttons = {
-            jButton9, jButton1, jButton2, jButton3
-        };
-
-        for (JButton button : buttons) {
-
-            button.setBackground(new Color(230, 162, 60));
-            button.setFont(new Font("Segoe UI", Font.PLAIN, 18));
-            button.setForeground(Color.BLACK);
-
-            button.setBorder(
-                    BorderFactory.createBevelBorder(
-                            javax.swing.border.BevelBorder.RAISED
-                    )
-            );
-        }
-    }
 
     /**
      * Configures table row height, column widths, selection modes, and custom cell renderers.
@@ -594,19 +416,6 @@ public class Customer_Search extends JPanel {
                 .setDocumentFilter(new NumericFilter());
     }
 
-    /**
-     * Registers action listeners for search execution and administrative modification buttons.
-     */
-    private void configureActions() {
-
-        jButton9.addActionListener(e -> performSearch());
-
-        jButton1.addActionListener(e -> deleteSelectedCustomer());
-
-        jButton2.addActionListener(e -> deactivateSelectedCustomer());
-
-        jButton3.addActionListener(e -> reactivateSelectedCustomer());
-    }
 
     /**
      * Validates status checkbox selections and initiates customer search routines.
@@ -1031,4 +840,96 @@ public class Customer_Search extends JPanel {
             }
         }
     }
+
+    /** Applies the shared label styling and readable checkbox text of the new design. */
+    private void styleSearchLabels() {
+        JLabel[] labels = { jLabel1, jLabel2, jLabel3, jLabel4 };
+
+        for (JLabel label : labels) {
+            label.setFont(new Font("Segoe UI", Font.BOLD, 14));
+            label.setBackground(new Color(255, 204, 0));
+            label.setOpaque(true);
+            label.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+            label.setPreferredSize(new Dimension(80, 30));
+        }
+
+        jCheckBox1.setForeground(new Color(255, 240, 217));
+        jCheckBox2.setForeground(new Color(255, 240, 217));
+
+        for (JTextField field : new JTextField[] {
+            jTextField25, jTextField26, jTextField27, jTextField28}) {
+            field.setCaretColor(Color.WHITE);
+        }
+    }
+    /** Replaces the designer's placeholder model with the real customer table model. */
+    private void installTableModel() {
+        tableModel = new DefaultTableModel(
+                new Object[][]{},
+                new String[]{
+                    "Customer ID", "First Name", "Last Name",
+                    "Email", "Phone", "Gender", "Status"
+                }
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        jTable1.setModel(tableModel);
+    }
+
+    private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {
+        performSearch();
+    }
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {
+        deleteSelectedCustomer();
+    }
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {
+        deactivateSelectedCustomer();
+    }
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {
+        reactivateSelectedCustomer();
+    }
+
+    private void jTextField26ActionPerformed(java.awt.event.ActionEvent evt) {
+        performSearch();
+    }
+
+    private void jTextField28ActionPerformed(java.awt.event.ActionEvent evt) {
+        performSearch();
+    }
+
+    private void jCheckBox1ActionPerformed(java.awt.event.ActionEvent evt) {
+        // The status filter is read when the search button is pressed.
+    }
+
+    private void jCheckBox2ActionPerformed(java.awt.event.ActionEvent evt) {
+        // The status filter is read when the search button is pressed.
+    }
+
+    // Variables declaration - do not modify
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton9;
+    private javax.swing.JCheckBox jCheckBox1;
+    private javax.swing.JCheckBox jCheckBox2;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTextField jTextField25;
+    private javax.swing.JTextField jTextField26;
+    private javax.swing.JTextField jTextField27;
+    private javax.swing.JTextField jTextField28;
+    // End of variables declaration
 }

@@ -3,8 +3,8 @@ package com.mycompany.FoodDeliveryDashboard.domain.entities;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Domain entity matching the seven columns in public.orders. */
-public class Order {
+/** Order header. restaurantId is nullable only for legacy orders created before its migration. */
+public final class Order {
     private final int orderId;
     private final String orderStatus;
     private final String location;
@@ -12,10 +12,11 @@ public class Order {
     private final Integer employeeId;
     private final Integer customerId;
     private final BigDecimal deliveryFee;
+    private final Integer restaurantsId;
 
     public Order(int orderId, String orderStatus, String location,
                  LocalDateTime orderDate, Integer employeeId,
-                 Integer customerId, BigDecimal deliveryFee) {
+                 Integer customerId, BigDecimal deliveryFee, Integer restaurantsId) {
         this.orderId = orderId;
         this.orderStatus = orderStatus;
         this.location = location;
@@ -23,6 +24,7 @@ public class Order {
         this.employeeId = employeeId;
         this.customerId = customerId;
         this.deliveryFee = deliveryFee;
+        this.restaurantsId = restaurantsId;
     }
 
     public int getOrderId() { return orderId; }
@@ -32,4 +34,5 @@ public class Order {
     public Integer getEmployeeId() { return employeeId; }
     public Integer getCustomerId() { return customerId; }
     public BigDecimal getDeliveryFee() { return deliveryFee; }
+    public Integer getRestaurantsId() { return restaurantsId; }
 }

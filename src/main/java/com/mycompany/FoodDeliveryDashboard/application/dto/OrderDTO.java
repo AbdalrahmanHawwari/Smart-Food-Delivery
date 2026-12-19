@@ -3,7 +3,7 @@ package com.mycompany.FoodDeliveryDashboard.application.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public class OrderDTO {
+public final class OrderDTO {
     private final int orderId;
     private final String orderStatus;
     private final String location;
@@ -11,10 +11,11 @@ public class OrderDTO {
     private final Integer employeeId;
     private final Integer customerId;
     private final BigDecimal deliveryFee;
+    private final Integer restaurantsId;
 
     public OrderDTO(int orderId, String orderStatus, String location,
                     LocalDateTime orderDate, Integer employeeId,
-                    Integer customerId, BigDecimal deliveryFee) {
+                    Integer customerId, BigDecimal deliveryFee, Integer restaurantsId) {
         this.orderId = orderId;
         this.orderStatus = orderStatus;
         this.location = location;
@@ -22,6 +23,7 @@ public class OrderDTO {
         this.employeeId = employeeId;
         this.customerId = customerId;
         this.deliveryFee = deliveryFee;
+        this.restaurantsId = restaurantsId;
     }
 
     public int getOrderId() { return orderId; }
@@ -31,4 +33,5 @@ public class OrderDTO {
     public Integer getEmployeeId() { return employeeId; }
     public Integer getCustomerId() { return customerId; }
     public BigDecimal getDeliveryFee() { return deliveryFee; }
+    public Integer getRestaurantsId() { return restaurantsId; }
 }

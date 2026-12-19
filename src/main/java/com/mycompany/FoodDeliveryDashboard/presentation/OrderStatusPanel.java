@@ -5,16 +5,14 @@ import com.mycompany.FoodDeliveryDashboard.application.services.OrderService;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
 import com.mycompany.FoodDeliveryDashboard.domain.exceptions.OrderException;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Font;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.BorderFactory;
+import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -22,14 +20,13 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.LayoutStyle;
 import javax.swing.table.DefaultTableModel;
 
 /** Shared presentation for one order status. There is deliberately no auto-completion timer. */
 abstract class OrderStatusPanel extends JPanel {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final Color GOLD = new Color(230, 162, 60);
-    private static final Color DARK = new Color(53, 18, 15);
 
     private final OrderService orderService;
     private final AuthenticatedUser user;
@@ -53,30 +50,23 @@ abstract class OrderStatusPanel extends JPanel {
         this.status = status;
 
         setOpaque(false);
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JLabel title = styledLabel(status + " Requests", 23);
-        title.setPreferredSize(new java.awt.Dimension(660, 45));
-        add(title, BorderLayout.NORTH);
+        JLabel title = UiTheme.title(status + " Requests");
 
-        JPanel filters = new JPanel(new BorderLayout(8, 6));
-        filters.setOpaque(false);
-        JPanel fields = new JPanel(new GridLayout(2, 2, 10, 4));
-        fields.setOpaque(false);
-        fields.add(styledLabel("Order ID", 14));
-        customerIdLabel = styledLabel("Customer ID", 14);
-        fields.add(customerIdLabel);
-        orderIdField = styledField();
-        customerIdField = styledField();
-        fields.add(orderIdField);
-        fields.add(customerIdField);
-        filters.add(fields, BorderLayout.CENTER);
-        searchButton = styledButton("Search");
-        JPanel searchBox = new JPanel();
-        searchBox.setOpaque(false);
-        searchBox.add(searchButton);
-        filters.add(searchBox, BorderLayout.SOUTH);
+        orderIdField = UiTheme.field();
+        customerIdField = UiTheme.field();
+        customerIdLabel = UiTheme.formLabel("Customer ID");
+        JLabel orderIdLabel = UiTheme.formLabel("Order ID");
+
+        JPanel criteria = new JPanel(new GridLayout(2, 2, 12, 6));
+        criteria.setOpaque(false);
+        criteria.add(orderIdLabel);
+        criteria.add(customerIdLabel);
+        criteria.add(orderIdField);
+        criteria.add(customerIdField);
+
+        searchButton = UiTheme.button("Search");
+        UiTheme.styleButton(searchButton, 16);
 
         tableModel = new DefaultTableModel(new Object[][]{}, new String[]{
             "Order ID", "Order Status", "Location", "Order Date",
@@ -84,69 +74,73 @@ abstract class OrderStatusPanel extends JPanel {
         }) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         };
+
         table = new JTable(tableModel);
-        table.setRowHeight(24);
+        UiTheme.styleTable(table);
         table.setAutoCreateRowSorter(true);
-        table.setFillsViewportHeight(true);
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
-        table.getTableHeader().setReorderingAllowed(false);
-        int[] widths = {65, 105, 115, 118, 78, 78, 85};
-        for (int i = 0; i < widths.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-        }
+        UiTheme.setColumnWidths(table, 60, 95, 95, 110, 85, 85, 85);
         configureVisibleColumns();
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createLineBorder(DARK));
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
 
-        JPanel center = new JPanel(new BorderLayout(6, 6));
-        center.setOpaque(false);
-        center.add(filters, BorderLayout.NORTH);
-        center.add(scrollPane, BorderLayout.CENTER);
-        add(center, BorderLayout.CENTER);
+        primaryButton = UiTheme.button("Action");
+        secondaryButton = UiTheme.button("Action");
+        detailsButton = UiTheme.button("Order Details");
+        UiTheme.styleButton(primaryButton, 15);
+        UiTheme.styleButton(secondaryButton, 15);
+        UiTheme.styleButton(detailsButton, 15);
+        primaryButton.setPreferredSize(new java.awt.Dimension(205, 40));
+        secondaryButton.setPreferredSize(new java.awt.Dimension(150, 40));
+        detailsButton.setPreferredSize(new java.awt.Dimension(150, 40));
 
-        primaryButton = styledButton("Action");
-        secondaryButton = styledButton("Action");
-        detailsButton = styledButton("Order Details");
-        JPanel actions = new JPanel();
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         actions.setOpaque(false);
         actions.add(primaryButton);
         actions.add(secondaryButton);
         actions.add(detailsButton);
-        add(actions, BorderLayout.SOUTH);
+
+        GroupLayout layout = new GroupLayout(this);
+        setLayout(layout);
+
+        layout.setHorizontalGroup(
+                layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(title, GroupLayout.PREFERRED_SIZE, 260, GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(criteria, GroupLayout.PREFERRED_SIZE, 400, GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED,
+                                GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(searchButton, GroupLayout.PREFERRED_SIZE, 108, GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())
+                .addComponent(scrollPane)
+                .addComponent(actions, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
+
+        layout.setVerticalGroup(
+                layout.createSequentialGroup()
+                .addGap(6)
+                .addComponent(title, GroupLayout.PREFERRED_SIZE, 50, GroupLayout.PREFERRED_SIZE)
+                .addGap(14)
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.TRAILING)
+                        .addComponent(criteria, GroupLayout.PREFERRED_SIZE, 82, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(searchButton, GroupLayout.PREFERRED_SIZE, 42, GroupLayout.PREFERRED_SIZE))
+                .addGap(12)
+                .addComponent(scrollPane, GroupLayout.DEFAULT_SIZE, 380, Short.MAX_VALUE)
+                .addGap(10)
+                .addComponent(actions, GroupLayout.PREFERRED_SIZE, 42, GroupLayout.PREFERRED_SIZE)
+                .addContainerGap());
 
         configureActionButtons();
         configureActions();
         refreshOrdersTable(true);
     }
 
-    private JLabel styledLabel(String text, int fontSize) {
-        JLabel label = new JLabel(text, JLabel.CENTER);
-        label.setOpaque(true);
-        label.setBackground(new Color(255, 204, 153));
-        label.setForeground(Color.BLACK);
-        label.setFont(new Font("Segoe UI", Font.PLAIN, fontSize));
-        label.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
-        return label;
-    }
 
-    private JTextField styledField() {
-        JTextField field = new JTextField();
-        field.setBackground(new Color(105, 90, 80));
-        field.setForeground(Color.WHITE);
-        field.setCaretColor(Color.WHITE);
-        field.setHorizontalAlignment(JTextField.CENTER);
-        return field;
-    }
 
-    private JButton styledButton(String text) {
-        JButton button = new JButton(text);
-        button.setBackground(GOLD);
-        button.setForeground(Color.BLACK);
-        button.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        button.setFocusPainted(false);
-        return button;
-    }
 
     private void configureVisibleColumns() {
         boolean customer = orderService.isCustomer(user);
@@ -342,26 +336,14 @@ abstract class OrderStatusPanel extends JPanel {
         OrderDTO order = getSelectedOrder();
         if (order == null) return;
         try {
-            order = orderService.getOrder(order.getOrderId(), user);
-            StringBuilder details = new StringBuilder();
-            details.append("Order ID: ").append(order.getOrderId()).append('\n');
-            details.append("Status: ").append(order.getOrderStatus()).append('\n');
-            details.append("Location: ").append(safe(order.getLocation())).append('\n');
-            details.append("Order Date: ").append(formatDate(order.getOrderDate())).append('\n');
-            details.append("Delivery Fee: ").append(formatMoney(order.getDeliveryFee())).append('\n');
-            if (!orderService.isCustomer(user)) {
-                details.append("Employee ID: ")
-                        .append(order.getEmployeeId() == null ? "Not assigned" : order.getEmployeeId())
-                        .append('\n');
-                details.append("Customer ID: ")
-                        .append(order.getCustomerId() == null ? "-" : order.getCustomerId())
-                        .append('\n');
-            }
-            JOptionPane.showMessageDialog(this, details.toString(),
-                    "Order Details", JOptionPane.INFORMATION_MESSAGE);
+            java.awt.Window owner = javax.swing.SwingUtilities.getWindowAncestor(this);
+            java.awt.Frame frame = owner instanceof java.awt.Frame ? (java.awt.Frame) owner : null;
+            OrderItemsViewDialog dialog = new OrderItemsViewDialog(
+                    frame, orderService, user, order.getOrderId());
+            dialog.setVisible(true);
         } catch (RuntimeException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Order Details Error",
-                    JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Order Items Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

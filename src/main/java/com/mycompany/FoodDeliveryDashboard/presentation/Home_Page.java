@@ -6,7 +6,9 @@ import com.mycompany.FoodDeliveryDashboard.application.session.UserSession;
 import com.mycompany.FoodDeliveryDashboard.application.services.EmployeeService;
 import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcEmployeeRepository;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.AuthenticatedUser;
+import com.mycompany.FoodDeliveryDashboard.application.services.MealService;
 import com.mycompany.FoodDeliveryDashboard.application.services.RestaurantsService;
+import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcMealRepository;
 import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcRestaurantsRepository;
 import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcUserProfileRepository;
 import com.mycompany.FoodDeliveryDashboard.persistence.repositories.JdbcCustomerRepository;
@@ -329,14 +331,8 @@ public class Home_Page extends javax.swing.JFrame {
             Orders orders = new Orders(this, authenticatedUser);
             orders.setVisible(true);
             this.setVisible(false);
-
         } catch (RuntimeException e) {
-            logger.log(
-                    Level.SEVERE,
-                    "Could not open Orders screen.",
-                    e
-            );
-
+            logger.log(Level.SEVERE, "Could not open Orders screen.", e);
             JOptionPane.showMessageDialog(
                     this,
                     "Could not open Orders screen:\n" + e.getMessage(),
@@ -358,12 +354,25 @@ public class Home_Page extends javax.swing.JFrame {
                             new JdbcRestaurantsRepository()
                     );
 
+            // Customers get their own picture-based restaurants and menu pages.
+            if (authenticatedUser.isCustomer()) {
+                CustomerPortal portal = new CustomerPortal(
+                        this,
+                        authenticatedUser,
+                        restaurantsService,
+                        new MealService(new JdbcMealRepository())
+                );
+                portal.setVisible(true);
+                this.setVisible(false);
+                return;
+            }
+
             // Only administrators can manage restaurants.
             // Customers and other non-admin users get the display-only view.
             Restaurants restaurants = new Restaurants(
                     this,
                     restaurantsService,
-                    authenticatedUser.isAdmin()
+                    authenticatedUser
             );
 
             restaurants.setVisible(true);

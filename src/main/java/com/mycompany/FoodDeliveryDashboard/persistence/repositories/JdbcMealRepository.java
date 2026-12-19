@@ -114,6 +114,47 @@ public class JdbcMealRepository implements MealRepository {
         return executeListQuery(sql, restaurantsId);
     }
 
+    @Override
+    public List<Meal> search(Integer mealsId, String name, String type, Integer restaurantsId) {
+        StringBuilder sql = new StringBuilder("SELECT " + SELECT_COLUMNS
+                + " FROM public.meals WHERE 1 = 1");
+        List<Object> parameters = new ArrayList<Object>();
+
+        if (mealsId != null) {
+            sql.append(" AND meals_id = ?");
+            parameters.add(mealsId);
+        }
+        if (name != null && !name.trim().isEmpty()) {
+            sql.append(" AND meals_name ILIKE ?");
+            parameters.add("%" + name.trim() + "%");
+        }
+        if (type != null && !type.trim().isEmpty()) {
+            sql.append(" AND \"type\" ILIKE ?");
+            parameters.add("%" + type.trim() + "%");
+        }
+        if (restaurantsId != null) {
+            sql.append(" AND restaurants_id = ?");
+            parameters.add(restaurantsId);
+        }
+        sql.append(" ORDER BY meals_id");
+
+        List<Meal> meals = new ArrayList<Meal>();
+        try (Connection connection = DataBase.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < parameters.size(); i++) {
+                statement.setObject(i + 1, parameters.get(i));
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    meals.add(mapMeal(resultSet));
+                }
+            }
+            return meals;
+        } catch (SQLException ex) {
+            throw new MealException("Could not search meals. " + ex.getMessage(), ex);
+        }
+    }
+
     private List<Meal> executeListQuery(String sql, Integer restaurantsId) {
         List<Meal> meals = new ArrayList<Meal>();
 

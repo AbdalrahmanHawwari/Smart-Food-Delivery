@@ -4,7 +4,7 @@ import com.mycompany.FoodDeliveryDashboard.application.dto.CustomerDTO;
 import com.mycompany.FoodDeliveryDashboard.domain.entities.Customer;
 import com.mycompany.FoodDeliveryDashboard.domain.exceptions.CustomerException;
 import com.mycompany.FoodDeliveryDashboard.infrastructure.security.PasswordHasher;
-import com.mycompany.FoodDeliveryDashboard.persistence.repositories.CustomerRepository;
+import com.mycompany.FoodDeliveryDashboard.domain.interfaces.CustomerRepository;
 
 import java.util.ArrayList;
 import java.util.List;

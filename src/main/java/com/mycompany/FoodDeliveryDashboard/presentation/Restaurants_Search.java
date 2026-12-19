@@ -26,35 +26,15 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
-/**
- * Represents the "Restaurants Search" panel in the Food Delivery Dashboard application.
- * Provides advanced filtering and searching capabilities by ID, Name, and Status,
- * along with administrative actions such as deleting, deactivating, reactivating, and changing restaurant operational modes.
- * 
- * @author Abdalrahman Hawwari
- */
 public class Restaurants_Search extends JPanel {
 
-    /** Logger instance for tracking search queries, administrative actions, and errors within this panel. */
     private static final Logger LOGGER =
             Logger.getLogger(Restaurants_Search.class.getName());
 
-    /** Service responsible for business logic regarding restaurants. */
     private final RestaurantsService restaurantsService;
-    
-    /** Standard line border applied to form labels. */
     private final Border labelBorder = BorderFactory.createLineBorder(Color.BLACK, 2);
-    
-    /** Table model managing the search result rows and columns. */
     private DefaultTableModel tableModel;
 
-    /**
-     * Constructs a new Restaurants_Search panel.
-     * Validates dependencies, initializes components, configures appearance, tables, filters, and action listeners.
-     *
-     * @param restaurantsService The restaurants service instance.
-     * @throws IllegalArgumentException if restaurantsService is null.
-     */
     public Restaurants_Search(RestaurantsService restaurantsService) {
 
         if (restaurantsService == null) {
@@ -72,17 +52,13 @@ public class Restaurants_Search extends JPanel {
         configureActions();
     }
 
-    /**
-     * Configures the custom fonts, background/foreground colors, alignments, and visual styles
-     * for form labels, input text fields, checkboxes, and action buttons.
-     */
     private void configureAppearance() {
 
         JLabel[] labels = {jLabel5, jLabel11, jLabel13, jLabel14};
 
         for (JLabel label : labels) {
             label.setFont(new Font("Segoe UI", Font.BOLD, 14));
-            label.setBackground(new Color(255, 204, 0));
+            label.setBackground(new Color(153, 153, 153));
             label.setForeground(Color.BLACK);
             label.setHorizontalAlignment(SwingConstants.CENTER);
             label.setOpaque(true);
@@ -90,12 +66,13 @@ public class Restaurants_Search extends JPanel {
             label.setPreferredSize(new Dimension(80, 30));
         }
 
-        jLabel5.setBackground(new Color(255, 204, 153));
+        jLabel5.setBackground(new Color(153, 153, 153));
         jLabel5.setFont(new Font("Segoe UI", Font.PLAIN, 24));
+        jLabel13.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
         javax.swing.JTextField[] fields = {jTextField25, jTextField30};
         for (javax.swing.JTextField field : fields) {
-            field.setBackground(new Color(53, 18, 15));
+            field.setBackground(new Color(105, 90, 80));
             field.setForeground(Color.WHITE);
             field.setCaretColor(Color.WHITE);
             field.setHorizontalAlignment(javax.swing.JTextField.CENTER);
@@ -103,7 +80,7 @@ public class Restaurants_Search extends JPanel {
 
         JCheckBox[] checks = {jCheckBox1, jCheckBox2};
         for (JCheckBox check : checks) {
-            check.setBackground(new Color(53, 18, 15));
+            check.setBackground(new Color(105, 90, 80));
             check.setForeground(new Color(255, 240, 217));
             check.setOpaque(true);
         }
@@ -122,17 +99,11 @@ public class Restaurants_Search extends JPanel {
         jButton9.setFont(new Font("Segoe UI", Font.PLAIN, 14));
     }
 
-    /**
-     * Configures document filters for text fields to restrict inputs (e.g., numeric-only for ID field).
-     */
     private void configureFilters() {
         ((AbstractDocument) jTextField25.getDocument())
                 .setDocumentFilter(new NumericFilter());
     }
 
-    /**
-     * Configures the table model, column widths, row heights, and custom cell renderers.
-     */
     private void configureTable() {
 
         tableModel = new DefaultTableModel(
@@ -145,12 +116,14 @@ public class Restaurants_Search extends JPanel {
                     "Opening Time",
                     "Closing Time",
                     "Status",
-                    "Mode"
+                    "Mode",
+                    "Latitude",
+                    "Longitude"
                 }
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Make all table cells non-editable
+                return false;
             }
         };
 
@@ -162,7 +135,7 @@ public class Restaurants_Search extends JPanel {
         jTable1.setFillsViewportHeight(true);
         jTable1.setDefaultRenderer(Object.class, new RestaurantTableRenderer());
 
-        int[] widths = {85, 145, 115, 90, 95, 95, 85, 85};
+        int[] widths = {85, 145, 150, 95, 95, 95, 85, 85, 105, 105};
         for (int i = 0; i < widths.length; i++) {
             jTable1.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
             jTable1.getColumnModel().getColumn(i).setResizable(false);
@@ -178,9 +151,6 @@ public class Restaurants_Search extends JPanel {
         jScrollPane2.getViewport().setOpaque(false);
     }
 
-    /**
-     * Binds action listeners to search and administrative buttons.
-     */
     private void configureActions() {
         jButton9.addActionListener(e -> performSearch());
         jButton1.addActionListener(e -> deleteSelectedRestaurant());
@@ -190,11 +160,6 @@ public class Restaurants_Search extends JPanel {
         jButton7.addActionListener(e -> setSelectedRestaurantMode("open"));
     }
 
-    /**
-     * Validates that at least one search criterion or status filter is provided before executing a search.
-     *
-     * @return true if valid, false otherwise.
-     */
     private boolean isSearchValid() {
 
         if (jTextField25.getText().trim().isEmpty()
@@ -214,10 +179,6 @@ public class Restaurants_Search extends JPanel {
         return true;
     }
 
-    /**
-     * Gathers search parameters from input fields and checkboxes, calls the service layer,
-     * and populates the table with search results.
-     */
     private void performSearch() {
 
         if (!isSearchValid()) {
@@ -259,11 +220,6 @@ public class Restaurants_Search extends JPanel {
         }
     }
 
-    /**
-     * Determines the status filter string based on selected checkboxes.
-     *
-     * @return "active", "inactive", or null if both/neither are selected.
-     */
     private String getSelectedStatusFilter() {
 
         boolean active = jCheckBox1.isSelected();
@@ -281,11 +237,6 @@ public class Restaurants_Search extends JPanel {
         return null;
     }
 
-    /**
-     * Populates the table model with a list of restaurant DTOs.
-     *
-     * @param restaurants List of restaurants to display.
-     */
     private void loadRestaurants(List<RestaurantsDTO> restaurants) {
 
         tableModel.setRowCount(0);
@@ -299,7 +250,9 @@ public class Restaurants_Search extends JPanel {
                 restaurant.getOpeningTime().toString(),
                 restaurant.getClosingTime().toString(),
                 restaurant.getRestaurantStatus(),
-                restaurant.getRestaurantMode()
+                restaurant.getRestaurantMode(),
+                coordinateText(restaurant.getLatitude()),
+                coordinateText(restaurant.getLongitude())
             });
         }
 
@@ -307,11 +260,10 @@ public class Restaurants_Search extends JPanel {
         jTable1.repaint();
     }
 
-    /**
-     * Retrieves the restaurant ID corresponding to the currently selected table row.
-     *
-     * @return The restaurant ID integer, or null if no row is selected.
-     */
+    private String coordinateText(Double value) {
+        return value == null ? "Not set" : String.format(java.util.Locale.US, "%.7f", value);
+    }
+
     private Integer getSelectedRestaurantId() {
 
         int selectedRow = jTable1.getSelectedRow();
@@ -330,9 +282,6 @@ public class Restaurants_Search extends JPanel {
         return (Integer) tableModel.getValueAt(modelRow, 0);
     }
 
-    /**
-     * Prompts for confirmation and deletes the selected restaurant record.
-     */
     private void deleteSelectedRestaurant() {
 
         Integer id = getSelectedRestaurantId();
@@ -360,9 +309,6 @@ public class Restaurants_Search extends JPanel {
         }
     }
 
-    /**
-     * Prompts for confirmation and deactivates the selected restaurant.
-     */
     private void deactivateSelectedRestaurant() {
 
         Integer id = getSelectedRestaurantId();
@@ -390,9 +336,6 @@ public class Restaurants_Search extends JPanel {
         }
     }
 
-    /**
-     * Reactivates the selected restaurant.
-     */
     private void reactivateSelectedRestaurant() {
 
         Integer id = getSelectedRestaurantId();
@@ -409,11 +352,6 @@ public class Restaurants_Search extends JPanel {
         }
     }
 
-    /**
-     * Updates the operational mode (e.g., "open" or "closed") for the selected restaurant.
-     *
-     * @param mode The target mode string.
-     */
     private void setSelectedRestaurantMode(String mode) {
 
         Integer id = getSelectedRestaurantId();
@@ -435,9 +373,6 @@ public class Restaurants_Search extends JPanel {
         }
     }
 
-    /**
-     * Re-runs the search query automatically after any management action to keep table data fresh.
-     */
     private void performSearchAfterAction() {
 
         // Keep the current search filters after any management action.
@@ -466,12 +401,6 @@ public class Restaurants_Search extends JPanel {
         );
     }
 
-    /**
-     * Logs and displays error dialog messages.
-     *
-     * @param title Error dialog title.
-     * @param ex    The runtime exception caught.
-     */
     private void showError(String title, RuntimeException ex) {
         LOGGER.log(Level.SEVERE, title, ex);
         JOptionPane.showMessageDialog(
@@ -498,10 +427,6 @@ public class Restaurants_Search extends JPanel {
         return jTable1;
     }
 
-    /**
-     * Custom cell renderer for the restaurant table to dynamically color rows
-     * based on operational status and mode (inactive, closed, active).
-     */
     private static class RestaurantTableRenderer
             extends DefaultTableCellRenderer {
 
@@ -525,20 +450,17 @@ public class Restaurants_Search extends JPanel {
             if (isSelected) {
                 component.setBackground(new Color(180, 180, 255));
             } else if ("inactive".equalsIgnoreCase(status)) {
-                component.setBackground(new Color(255, 200, 200)); // Light red for inactive
+                component.setBackground(new Color(255, 200, 200));
             } else if ("closed".equalsIgnoreCase(mode)) {
-                component.setBackground(new Color(255, 244, 204)); // Light yellow for closed
+                component.setBackground(new Color(255, 244, 204));
             } else {
-                component.setBackground(new Color(200, 255, 200)); // Light green for active/open
+                component.setBackground(new Color(200, 255, 200));
             }
 
             return component;
         }
     }
 
-    /**
-     * Document filter restricting text input strictly to numeric digits [0-9].
-     */
     private static class NumericFilter extends DocumentFilter {
 
         @Override
@@ -591,7 +513,7 @@ public class Restaurants_Search extends JPanel {
         setOpaque(false);
         jPanel6.setOpaque(false);
 
-        jTextField25.setBackground(new Color(53, 18, 15));
+        jTextField25.setBackground(new Color(105, 90, 80));
         jTextField25.setForeground(Color.WHITE);
         jTextField25.setHorizontalAlignment(javax.swing.JTextField.CENTER);
 
@@ -600,7 +522,7 @@ public class Restaurants_Search extends JPanel {
         jButton9.setForeground(Color.BLACK);
         jButton9.setText("Search");
 
-        jLabel5.setBackground(new Color(255, 204, 153));
+        jLabel5.setBackground(new Color(153, 153, 153));
         jLabel5.setFont(new Font("Segoe UI", Font.PLAIN, 24));
         jLabel5.setForeground(Color.BLACK);
         jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
@@ -608,11 +530,12 @@ public class Restaurants_Search extends JPanel {
         jLabel5.setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Color.BLACK));
         jLabel5.setOpaque(true);
 
-        jTextField30.setBackground(new Color(53, 18, 15));
+        jTextField30.setBackground(new Color(105, 90, 80));
         jTextField30.setForeground(Color.WHITE);
         jTextField30.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        jTextField30.setToolTipText("Search by restaurant name, address, city, latitude or longitude");
 
-        jLabel11.setBackground(new Color(255, 204, 0));
+        jLabel11.setBackground(new Color(153, 153, 153));
         jLabel11.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         jLabel11.setForeground(Color.BLACK);
         jLabel11.setHorizontalAlignment(SwingConstants.CENTER);
@@ -620,11 +543,12 @@ public class Restaurants_Search extends JPanel {
         jLabel11.setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Color.BLACK));
         jLabel11.setOpaque(true);
 
-        jLabel13.setBackground(new Color(255, 204, 0));
+        jLabel13.setBackground(new Color(153, 153, 153));
         jLabel13.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         jLabel13.setForeground(Color.BLACK);
         jLabel13.setHorizontalAlignment(SwingConstants.CENTER);
-        jLabel13.setText("Restaurants Name");
+        jLabel13.setText("Name / Address / Coordinates");
+        jLabel13.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         jLabel13.setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Color.BLACK));
         jLabel13.setOpaque(true);
 
@@ -633,23 +557,23 @@ public class Restaurants_Search extends JPanel {
                 new Object[][]{},
                 new String[]{
                     "Restaurant ID", "Restaurant Name", "Location", "City",
-                    "Opening Time", "Closing Time", "Status", "Mode"
+                    "Opening Time", "Closing Time", "Status", "Mode", "Latitude", "Longitude"
                 }
         ));
         jTable1.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         jScrollPane2.setViewportView(jTable1);
 
-        jCheckBox1.setBackground(new Color(53, 18, 15));
+        jCheckBox1.setBackground(new Color(105, 90, 80));
         jCheckBox1.setForeground(new Color(255, 240, 217));
         jCheckBox1.setText("Active");
         jCheckBox1.setOpaque(true);
 
-        jCheckBox2.setBackground(new Color(53, 18, 15));
+        jCheckBox2.setBackground(new Color(105, 90, 80));
         jCheckBox2.setForeground(new Color(255, 240, 217));
-        jCheckBox2.setText("Inactive");
+        jCheckBox2.setText("InActive");
         jCheckBox2.setOpaque(true);
 
-        jLabel14.setBackground(new Color(255, 204, 0));
+        jLabel14.setBackground(new Color(153, 153, 153));
         jLabel14.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         jLabel14.setForeground(Color.BLACK);
         jLabel14.setHorizontalAlignment(SwingConstants.CENTER);
@@ -773,7 +697,6 @@ public class Restaurants_Search extends JPanel {
         );
     }
 
-    // Variables declaration - DO NOT MODIFY //
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton4;
     private javax.swing.JButton jButton5;
@@ -791,5 +714,4 @@ public class Restaurants_Search extends JPanel {
     private javax.swing.JTable jTable1;
     private javax.swing.JTextField jTextField25;
     private javax.swing.JTextField jTextField30;
-    // End of variables declaration //
 }

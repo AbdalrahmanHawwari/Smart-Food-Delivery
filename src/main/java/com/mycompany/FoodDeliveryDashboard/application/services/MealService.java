@@ -66,6 +66,20 @@ public class MealService {
         return toDTOList(repository.findByRestaurantId(restaurantsId));
     }
 
+    /**
+     * Searches meals. Blank text filters and null IDs are ignored.
+     */
+    public List<MealDTO> searchMeals(Integer mealsId, String name, String type,
+                                     Integer restaurantsId) {
+        if (mealsId != null && mealsId <= 0) {
+            throw new MealException("Meal ID must be greater than zero.");
+        }
+        if (restaurantsId != null && restaurantsId <= 0) {
+            throw new MealException("Restaurant ID must be greater than zero.");
+        }
+        return toDTOList(repository.search(mealsId, name, type, restaurantsId));
+    }
+
     private List<MealDTO> toDTOList(List<Meal> meals) {
         List<MealDTO> result = new ArrayList<MealDTO>();
         for (Meal meal : meals) {

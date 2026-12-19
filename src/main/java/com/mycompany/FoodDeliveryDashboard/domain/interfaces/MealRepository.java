@@ -12,4 +12,10 @@ public interface MealRepository {
     Optional<Meal> findById(int mealsId);
     List<Meal> findAll();
     List<Meal> findByRestaurantId(int restaurantsId);
+
+    /**
+     * Searches meals using optional filters. A null or blank filter is ignored.
+     * Name and type are partial, case-insensitive matches.
+     */
+    List<Meal> search(Integer mealsId, String name, String type, Integer restaurantsId);
 }
