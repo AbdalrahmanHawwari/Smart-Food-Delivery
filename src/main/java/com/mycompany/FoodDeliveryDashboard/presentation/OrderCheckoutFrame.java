@@ -259,7 +259,7 @@ public final class OrderCheckoutFrame extends JFrame {
         root.add(split, BorderLayout.CENTER);
 
         JPanel summary = new JPanel(new java.awt.GridLayout(2, 3, 8, 4));
-        summary.setBackground(UiTheme.TITLE);
+        summary.setBackground(UiTheme.TITLE_COLOR);
         summary.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         mealsTotalLabel = summaryValue("0.00 ILS");
         deliveryFeeLabel = summaryValue("0.00 ILS");
@@ -438,7 +438,7 @@ public final class OrderCheckoutFrame extends JFrame {
     private JLabel titleLabel(String text) {
         JLabel label = new JLabel(text, SwingConstants.CENTER);
         label.setOpaque(true);
-        label.setBackground(UiTheme.TITLE);
+        label.setBackground(UiTheme.TITLE_COLOR);
         label.setForeground(Color.BLACK);
         label.setFont(new Font("Segoe UI", Font.PLAIN, 24));
         label.setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Color.BLACK));
@@ -475,7 +475,7 @@ public final class OrderCheckoutFrame extends JFrame {
     }
 
     private void styleField(JTextField field) {
-        field.setBackground(UiTheme.FIELD);
+        field.setBackground(UiTheme.FIELD_COLOR);
         field.setForeground(UiTheme.FIELD_TEXT);
         field.setCaretColor(Color.WHITE);
         field.setFont(new Font("Segoe UI", Font.PLAIN, 15));

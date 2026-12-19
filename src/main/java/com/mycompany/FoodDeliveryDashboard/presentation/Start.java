@@ -24,7 +24,6 @@ public class Start extends javax.swing.JFrame {
 
     private final AuthenticationService authenticationService;
 
-    private boolean visible = false;
     private char defaultEchoChar;
 
     /**

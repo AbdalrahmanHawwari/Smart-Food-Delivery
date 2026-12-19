@@ -129,7 +129,7 @@ abstract class ModuleFrame extends JFrame {
         sidebar.add(picture);
 
         JButton back = new JButton("Back");
-        back.setBackground(UiTheme.BUTTON);
+        back.setBackground(UiTheme.BUTTON_COLOR);
         back.setForeground(Color.BLACK);
         back.setFocusPainted(false);
         back.setBounds(65, WINDOW_HEIGHT - 18 - 39, 80, 39);

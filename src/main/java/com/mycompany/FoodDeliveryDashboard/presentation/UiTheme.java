@@ -31,10 +31,10 @@ final class UiTheme {
     static final Color NAV = new Color(240, 90, 40);
     static final Color NAV_SELECTED = new Color(200, 62, 37);
     static final Color NAV_TEXT = new Color(255, 240, 217);
-    static final Color BUTTON = new Color(230, 162, 60);
+    static final Color BUTTON_COLOR = new Color(230, 162, 60);
     static final Color LABEL = new Color(255, 204, 0);
-    static final Color TITLE = new Color(255, 204, 153);
-    static final Color FIELD = new Color(53, 18, 15);
+    static final Color TITLE_COLOR = new Color(255, 204, 153);
+    static final Color FIELD_COLOR = new Color(53, 18, 15);
     static final Color FIELD_TEXT = new Color(255, 240, 217);
 
     static final Border LABEL_BORDER = BorderFactory.createLineBorder(Color.BLACK, 2);
@@ -71,7 +71,7 @@ final class UiTheme {
     /** Big heading used at the top of every content page. */
     static JLabel title(String text) {
         JLabel label = new JLabel(text, SwingConstants.CENTER);
-        label.setBackground(TITLE);
+        label.setBackground(TITLE_COLOR);
         label.setForeground(Color.BLACK);
         label.setFont(new Font("Segoe UI", Font.PLAIN, 24));
         label.setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Color.BLACK));
@@ -93,7 +93,7 @@ final class UiTheme {
     /** Dark input field with light text. */
     static JTextField field() {
         JTextField field = new JTextField();
-        field.setBackground(FIELD);
+        field.setBackground(FIELD_COLOR);
         field.setForeground(FIELD_TEXT);
         field.setCaretColor(Color.WHITE);
         field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
@@ -109,7 +109,7 @@ final class UiTheme {
     }
 
     static void styleButton(JButton button, int fontSize) {
-        button.setBackground(BUTTON);
+        button.setBackground(BUTTON_COLOR);
         button.setForeground(Color.BLACK);
         button.setFont(new Font("Segoe UI", Font.PLAIN, fontSize));
         button.setFocusPainted(false);

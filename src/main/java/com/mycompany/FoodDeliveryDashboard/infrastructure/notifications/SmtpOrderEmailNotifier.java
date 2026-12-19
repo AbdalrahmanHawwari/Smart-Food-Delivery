@@ -75,73 +75,85 @@ public class SmtpOrderEmailNotifier implements OrderEmailNotifier {
             throw new IllegalStateException("The customer has no email address in public.customer.email.");
         }
 
-        Socket socket = new Socket();
-        socket.connect(new InetSocketAddress(config.host, config.port), TIMEOUT_MILLIS);
-        socket.setSoTimeout(TIMEOUT_MILLIS);
+        try (Socket plainSocket = new Socket()) {
+            plainSocket.connect(new InetSocketAddress(config.host, config.port), TIMEOUT_MILLIS);
+            plainSocket.setSoTimeout(TIMEOUT_MILLIS);
 
-        BufferedReader reader = null;
-        BufferedWriter writer = null;
-        try {
             if (config.implicitTls) {
-                socket = upgradeToTls(socket, config.host, config.port);
+                try (SSLSocket secureSocket = upgradeToTls(plainSocket, config.host, config.port)) {
+                    BufferedReader reader = readerFor(secureSocket);
+                    BufferedWriter writer = writerFor(secureSocket);
+                    expect(readResponse(reader), 220, "SMTP greeting");
+                    command(writer, reader, "EHLO localhost", 250);
+                    deliver(config, recipient, subject, body, reader, writer);
+                }
+            } else {
+                BufferedReader plainReader = readerFor(plainSocket);
+                BufferedWriter plainWriter = writerFor(plainSocket);
+                expect(readResponse(plainReader), 220, "SMTP greeting");
+                command(plainWriter, plainReader, "EHLO localhost", 250);
+                command(plainWriter, plainReader, "STARTTLS", 220);
+                try (SSLSocket secureSocket = upgradeToTls(plainSocket, config.host, config.port)) {
+                    BufferedReader reader = readerFor(secureSocket);
+                    BufferedWriter writer = writerFor(secureSocket);
+                    command(writer, reader, "EHLO localhost", 250);
+                    deliver(config, recipient, subject, body, reader, writer);
+                }
             }
-
-            reader = new BufferedReader(new InputStreamReader(
-                    socket.getInputStream(), StandardCharsets.UTF_8));
-            writer = new BufferedWriter(new OutputStreamWriter(
-                    socket.getOutputStream(), StandardCharsets.UTF_8));
-
-            expect(readResponse(reader), 220, "SMTP greeting");
-            command(writer, reader, "EHLO localhost", 250);
-
-            if (!config.implicitTls) {
-                command(writer, reader, "STARTTLS", 220);
-                socket = upgradeToTls(socket, config.host, config.port);
-                reader = new BufferedReader(new InputStreamReader(
-                        socket.getInputStream(), StandardCharsets.UTF_8));
-                writer = new BufferedWriter(new OutputStreamWriter(
-                        socket.getOutputStream(), StandardCharsets.UTF_8));
-                command(writer, reader, "EHLO localhost", 250);
-            }
-
-            command(writer, reader, "AUTH LOGIN", 334);
-            command(writer, reader, Base64.getEncoder().encodeToString(
-                    config.username.getBytes(StandardCharsets.UTF_8)), 334);
-            command(writer, reader, Base64.getEncoder().encodeToString(
-                    config.password.getBytes(StandardCharsets.UTF_8)), 235);
-
-            command(writer, reader, "MAIL FROM:<" + config.from + ">", 250);
-            command(writer, reader, "RCPT TO:<" + recipient.trim() + ">", 250, 251);
-            command(writer, reader, "DATA", 354);
-
-            String encodedBody = Base64.getMimeEncoder(
-                    76, "\r\n".getBytes(StandardCharsets.US_ASCII))
-                    .encodeToString(body.getBytes(StandardCharsets.UTF_8));
-
-            writer.write("From: <" + config.from + ">\r\n");
-            writer.write("To: <" + recipient.trim() + ">\r\n");
-            writer.write("Subject: =?UTF-8?B?" + Base64.getEncoder().encodeToString(
-                    subject.getBytes(StandardCharsets.UTF_8)) + "?=\r\n");
-            writer.write("MIME-Version: 1.0\r\n");
-            writer.write("Content-Type: text/plain; charset=UTF-8\r\n");
-            writer.write("Content-Transfer-Encoding: base64\r\n");
-            writer.write("\r\n");
-            writer.write(encodedBody);
-            writer.write("\r\n.\r\n");
-            writer.flush();
-            expect(readResponse(reader), 250, "message submission");
-            command(writer, reader, "QUIT", 221);
-        } finally {
-            try { socket.close(); } catch (IOException ignored) { }
         }
     }
 
-    private Socket upgradeToTls(Socket socket, String host, int port) throws IOException {
+    private BufferedReader readerFor(Socket socket) throws IOException {
+        return new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+    }
+
+    private BufferedWriter writerFor(Socket socket) throws IOException {
+        return new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+    }
+
+    /** Authenticates and sends one message over an already secured SMTP connection. */
+    private void deliver(SmtpConfig config, String recipient, String subject, String body,
+                         BufferedReader reader, BufferedWriter writer) throws IOException {
+        command(writer, reader, "AUTH LOGIN", 334);
+        command(writer, reader, Base64.getEncoder().encodeToString(
+                config.username.getBytes(StandardCharsets.UTF_8)), 334);
+        command(writer, reader, Base64.getEncoder().encodeToString(
+                config.password.getBytes(StandardCharsets.UTF_8)), 235);
+
+        command(writer, reader, "MAIL FROM:<" + config.from + ">", 250);
+        command(writer, reader, "RCPT TO:<" + recipient.trim() + ">", 250, 251);
+        command(writer, reader, "DATA", 354);
+
+        String encodedBody = Base64.getMimeEncoder(
+                76, "\r\n".getBytes(StandardCharsets.US_ASCII))
+                .encodeToString(body.getBytes(StandardCharsets.UTF_8));
+
+        writer.write("From: <" + config.from + ">\r\n");
+        writer.write("To: <" + recipient.trim() + ">\r\n");
+        writer.write("Subject: =?UTF-8?B?" + Base64.getEncoder().encodeToString(
+                subject.getBytes(StandardCharsets.UTF_8)) + "?=\r\n");
+        writer.write("MIME-Version: 1.0\r\n");
+        writer.write("Content-Type: text/plain; charset=UTF-8\r\n");
+        writer.write("Content-Transfer-Encoding: base64\r\n");
+        writer.write("\r\n");
+        writer.write(encodedBody);
+        writer.write("\r\n.\r\n");
+        writer.flush();
+        expect(readResponse(reader), 250, "message submission");
+        command(writer, reader, "QUIT", 221);
+    }
+
+    private SSLSocket upgradeToTls(Socket socket, String host, int port) throws IOException {
         SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
         SSLSocket sslSocket = (SSLSocket) factory.createSocket(socket, host, port, true);
-        sslSocket.setSoTimeout(TIMEOUT_MILLIS);
-        sslSocket.startHandshake();
-        return sslSocket;
+        try {
+            sslSocket.setSoTimeout(TIMEOUT_MILLIS);
+            sslSocket.startHandshake();
+            return sslSocket;
+        } catch (IOException ex) {
+            sslSocket.close();
+            throw ex;
+        }
     }
 
     private void command(BufferedWriter writer, BufferedReader reader,

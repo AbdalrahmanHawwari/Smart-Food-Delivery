@@ -44,7 +44,7 @@ public final class OrderItemsViewDialog extends JDialog {
 
         JLabel title = new JLabel("Order Items - Order #" + orderId, SwingConstants.CENTER);
         title.setOpaque(true);
-        title.setBackground(UiTheme.TITLE);
+        title.setBackground(UiTheme.TITLE_COLOR);
         title.setForeground(Color.BLACK);
         title.setFont(new Font("Segoe UI", Font.PLAIN, 22));
         title.setBorder(BorderFactory.createMatteBorder(2, 2, 2, 2, Color.BLACK));
@@ -76,7 +76,7 @@ public final class OrderItemsViewDialog extends JDialog {
         summary.setFont(new Font("Segoe UI", Font.BOLD, 14));
         summary.setForeground(Color.BLACK);
         summary.setOpaque(true);
-        summary.setBackground(UiTheme.TITLE);
+        summary.setBackground(UiTheme.TITLE_COLOR);
         summary.setBorder(BorderFactory.createEmptyBorder(10, 8, 12, 8));
         add(summary, BorderLayout.SOUTH);
     }
