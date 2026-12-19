@@ -5,6 +5,27 @@
     <artifactId>jafar</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
+    <name>FoodDeliveryDashboard</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Java 21 (LTS): builds with JDK 21 and newer (24 too) and on GitHub Actions. -->
+        <maven.compiler.release>21</maven.compiler.release>
+        <exec.mainClass>com.mycompany.FoodDeliveryDashboard.presentation.Start</exec.mainClass>
+
+        <junit.version>5.11.4</junit.version>
+        <mockito.version>5.14.2</mockito.version>
+        <jacoco.version>0.8.13</jacoco.version>
+
+        <!-- ===== SonarCloud: replace YOUR_ORG with your SonarCloud organization key ===== -->
+        <sonar.organization>YOUR_ORG</sonar.organization>
+        <sonar.projectKey>YOUR_ORG_Smart-Food-Delivery</sonar.projectKey>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- Old NetBeans copy (bin) and the local jar repository (lib) are not project code. -->
+        <sonar.exclusions>bin/**,lib/**</sonar.exclusions>
+    </properties>
+
     <repositories>
         <repository>
             <id>unknown-jars-temp-repo</id>
@@ -12,6 +33,7 @@
             <url>file:${project.basedir}/lib</url>
         </repository>
     </repositories>
+
     <dependencies>
         <dependency>
             <groupId>unknown.binary</groupId>
@@ -23,33 +45,82 @@
             <artifactId>jcalendar</artifactId>
             <version>1.4</version>
         </dependency>
-        
-        
-        
-    <dependency>
-    <groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId>
-    <version>42.7.8</version>
-    </dependency>
-    
-    
-    <dependency>
-    <groupId>com.google.code.gson</groupId>
-    <artifactId>gson</artifactId>
-    <version>2.15.0</version>
-</dependency>
-    
-    <dependency>
-    <groupId>org.mindrot</groupId>
-    <artifactId>jbcrypt</artifactId>
-    <version>0.4</version>
-</dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.8</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.15.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
 
+        <!-- ===== Testing ===== -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>24</maven.compiler.release>
-        <exec.mainClass>com.mycompany.jafar.Jafar</exec.mainClass>
-    </properties>
-    <name>FoodDeliveryDashboard</name>
+
+    <build>
+        <plugins>
+            <!-- Runs the JUnit 5 tests. @{argLine} receives the JaCoCo agent. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
+                </configuration>
+            </plugin>
+
+            <!-- Code coverage. Report: target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Java documentation: mvn javadoc:javadoc  ->  target/reports/apidocs/index.html -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <doclint>none</doclint>
+                    <failOnError>false</failOnError>
+                    <show>private</show>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
